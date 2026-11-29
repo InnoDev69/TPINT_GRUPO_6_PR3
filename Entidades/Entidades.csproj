@@ -42,6 +42,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="FranjaHoraria.cs" />
+    <Compile Include="InformeAsistencia.cs" />
+    <Compile Include="InformeEspecialidad.cs" />
     <Compile Include="PacienteListado.cs" />
     <Compile Include="MedicoListado.cs" />
     <Compile Include="DiaAtencion.cs" />

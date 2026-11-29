@@ -124,5 +124,24 @@ namespace Negocio
                 throw new ArgumentException("La fecha del turno no puede ser anterior a hoy.", nameof(turno));
             }
         }
+
+        public InformeAsistencia ObtenerInformeAsistencia(DateTime fechaDesde, DateTime fechaHasta)
+        {
+            if(fechaDesde.Date > fechaHasta.Date)
+            {
+                throw new ArgumentException("La fecha 'desde'no puede ser posterior a la fecha 'Hasta'");
+            }
+            return dao.ObtenerInformeAsistencia(fechaDesde, fechaHasta);
+        }
+
+        public List<InformeEspecialidad> ObtenerInformePorEspecialidad(DateTime fechaDesde, DateTime fechaHasta)
+        {
+            if (fechaDesde.Date > fechaHasta.Date)
+            {
+                throw new ArgumentException("La fecha 'Desde' no puede ser posterior a la fecha 'Hasta'.");
+            }
+
+            return dao.ObtenerInformePorEspecialidad(fechaDesde, fechaHasta);
+        }
     }
 }

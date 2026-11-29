@@ -227,5 +227,94 @@ namespace Datos
 
             return Convert.ToInt32(resultado);
         }
+
+        public InformeAsistencia ObtenerInformeAsistencia(DateTime fechaDesde, DateTime fechaHasta)
+        {
+            const string consulta = @"SELECT
+                                        COUNT(*) AS TotalTurnos,
+                                        SUM(CASE WHEN IdEstadoTurno = 2 THEN 1 ELSE 0 END) AS CantidadPresentes,
+                                        SUM(CASE WHEN IdEstadoTurno = 3 THEN 1 ELSE 0 END) AS CantidadAusentes,
+                                        SUM(CASE WHEN IdEstadoTurno = 1 THEN 1 ELSE 0 END) AS CantidadPendientes
+                                    FROM Turnos
+                                    WHERE EstadoRegistro = 1
+                                        AND Fecha >= @FechaDesde
+                                        AND Fecha <= @FechaHasta;";
+
+            var parametros = new[]
+            {
+                new SqlParameter("@FechaDesde", SqlDbType.Date) { Value = fechaDesde.Date },
+                new SqlParameter("@FechaHasta", SqlDbType.Date) { Value = fechaHasta.Date }
+            };
+
+            var lista = AccesoDatos.Listar(consulta, dr =>
+            {
+                int total = dr["TotalTurnos"] == DBNull.Value ? 0 : Convert.ToInt32(dr["TotalTurnos"]);
+                int presentes = dr["CantidadPresentes"] == DBNull.Value ? 0 : Convert.ToInt32(dr["CantidadPresentes"]);
+                int ausentes = dr["CantidadAusentes"] == DBNull.Value ? 0 : Convert.ToInt32(dr["CantidadAusentes"]);
+                int pendientes = dr["CantidadPendientes"] == DBNull.Value ? 0 : Convert.ToInt32(dr["CantidadPendientes"]);
+
+                int evaluados = presentes + ausentes;
+                decimal pctPresentes = evaluados > 0 ? Math.Round((decimal)presentes * 100m / evaluados, 2) : 0m;
+                decimal pctAusentes = evaluados > 0 ? Math.Round((decimal)ausentes * 100m / evaluados, 2) : 0m;
+
+                return new InformeAsistencia
+                {
+                    FechaDesde = fechaDesde.Date,
+                    FechaHasta = fechaHasta.Date,
+                    TotalTurnos = total,
+                    CantidadPresentes = presentes,
+                    CantidadAusentes = ausentes,
+                    CantidadPendientes = pendientes,
+                    PorcentajePresentes = pctPresentes,
+                    PorcentajeAusentes = pctAusentes
+                };
+            }, parametros);
+
+            return lista.Count > 0 ? lista[0] : new InformeAsistencia { FechaDesde = fechaDesde.Date, FechaHasta = fechaHasta.Date };
+        }
+
+        public List<InformeEspecialidad> ObtenerInformePorEspecialidad(DateTime fechaDesde, DateTime fechaHasta)
+        {
+            const string consulta = @"SELECT e.IdEspecialidad, e.Descripcion AS Especialidad,
+                                      COUNT(t.IdTurno) AS CantidadTurnos
+                                      FROM Especialidades e
+                                      LEFT JOIN Turnos t
+                                        ON t.IdEspecialidad = e.IdEspecialidad
+                                        AND t.EstadoRegistro = 1
+                                        AND t.Fecha >= @FechaDesde
+                                        AND t.Fecha <= @FechaHasta
+                                     GROUP BY e.IdEspecialidad, e.Descripcion
+                                     ORDER BY CantidadTurnos DESC, e.Descripcion ASC;";
+
+            var parametros = new[]
+            {
+                new SqlParameter("@FechaDesde", SqlDbType.Date) { Value = fechaDesde.Date },
+                new SqlParameter("@FechaHasta", SqlDbType.Date) { Value = fechaHasta.Date }
+            };
+
+            var filas = AccesoDatos.Listar(consulta, dr => new InformeEspecialidad
+            {
+                IdEspecialidad = dr.GetInt32(dr.GetOrdinal("IdEspecialidad")),
+                Especialidad = dr["Especialidad"] as string,
+                CantidadTurnos = dr["CantidadTurnos"] == DBNull.Value ? 0 : Convert.ToInt32(dr["CantidadTurnos"]),
+                PorcentajeTurnos = 0m
+            }, parametros);
+
+            int totalGeneral = 0;
+            foreach (var item in filas)
+            {
+                totalGeneral += item.CantidadTurnos;
+            }
+
+            if (totalGeneral > 0)
+            {
+                foreach (var item in filas)
+                {
+                    item.PorcentajeTurnos = Math.Round((decimal)item.CantidadTurnos * 100m / totalGeneral, 2);
+                }
+            }
+
+            return filas;
+        }
     }
 }
