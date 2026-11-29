@@ -1,5 +1,8 @@
-﻿using Negocio;
+﻿using Entidades;
+using Negocio;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Web.UI.WebControls;
 namespace Vistas
 {
@@ -63,12 +66,62 @@ namespace Vistas
 
         protected void btnGuardar_Click(object sender, EventArgs e)
         {
-            if (ddlEspecialidad.SelectedValue == "0" ||
-                ddlProvincia.SelectedValue == "0" ||
-                !ddlLocalidad.Enabled ||
-                ddlLocalidad.SelectedValue == "0")
+            lblError.Visible = false;
+
+            if (ddlEspecialidad.SelectedValue == "0" || ddlProvincia.SelectedValue == "0" || !ddlLocalidad.Enabled || ddlLocalidad.SelectedValue == "0")
             {
+                lblError.Text = "Completá especialidad, provincia y localidad.";
+                lblError.Visible = true;
                 return;
+            }
+
+            if (txtClave.Text != txtRepetirClave.Text)
+            {
+                lblError.Text = "Las contraseñas no coinciden.";
+                lblError.Visible = true;
+                return;
+            }
+
+            List<int> dias = cblDias.Items.Cast<ListItem>()
+                .Where(i => i.Selected)
+                .Select(i => int.Parse(i.Value))
+                .ToList();
+
+            Persona persona = new Persona
+            {
+                DNI = txtDni.Text.Trim(),
+                Nombre = txtNombre.Text.Trim(),
+                Apellido = txtApellido.Text.Trim(),
+                Sexo = Convert.ToChar(ddlSexo.SelectedValue),
+                Nacionalidad = ddlNacionalidad.SelectedValue,
+                FechaNacimiento = Convert.ToDateTime(txtFechaNacimiento.Text),
+                Direccion = txtDireccion.Text.Trim(),
+                IdLocalidad = Convert.ToInt32(ddlLocalidad.SelectedValue),
+                Email = txtEmail.Text.Trim(),
+                Telefono = txtTelefono.Text.Trim()
+            };
+
+            Medico medico = new Medico
+            {
+                Legajo = txtLegajo.Text.Trim(),
+                IdEspecialidad = Convert.ToInt32(ddlEspecialidad.SelectedValue)
+            };
+
+            Usuarios usuario = new Usuarios
+            {
+                NombreUsuario = txtUsuario.Text.Trim(),
+                Clave = txtClave.Text
+            };
+
+            try
+            {
+                new MedicoNegocio().Alta(persona, medico, usuario, dias, TimeSpan.Parse(txtHoraDesde.Text), TimeSpan.Parse(txtHoraHasta.Text));
+                Response.Redirect("MedicoAlta.aspx?ok=1");
+            }
+            catch (Exception ex)
+            {
+                lblError.Text = ex.Message;
+                lblError.Visible = true;
             }
         }
     }

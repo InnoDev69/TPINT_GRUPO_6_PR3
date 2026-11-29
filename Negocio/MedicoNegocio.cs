@@ -28,5 +28,13 @@ namespace Negocio
 
             dao.DarDeBaja(legajo);
         }
+        public void Alta(Persona persona, Medico medico, Usuarios usuario, List<int> dias, TimeSpan horaDesde, TimeSpan horaHasta)
+        {
+            if (persona == null) throw new ArgumentNullException(nameof(persona));
+            if (medico == null) throw new ArgumentNullException(nameof(medico));
+            if (usuario == null) throw new ArgumentNullException(nameof(usuario));
+
+            dao.Alta(persona, medico, usuario, dias, horaDesde, horaHasta);
+        }
     }
 }

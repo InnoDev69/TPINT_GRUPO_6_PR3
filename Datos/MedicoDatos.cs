@@ -92,5 +92,87 @@ namespace Datos
                 sql,
                 new SqlParameter("@legajo", SqlDbType.VarChar, 10) { Value = legajo.Trim() });
         }
+        public void Alta(Persona persona, Medico medico, Usuarios usuario, List<int> dias, TimeSpan horaDesde, TimeSpan horaHasta)
+        {
+            using (SqlConnection cn = new Vistas.Datos.ConexionBD().ObtenerConexion())
+            {
+                cn.Open();
+
+                using (SqlTransaction tx = cn.BeginTransaction())
+                {
+                    try
+                    {
+                        const string sqlPersona = @"
+                            INSERT INTO Personas (DNI, Nombre, Apellido, Sexo, Nacionalidad, FechaNacimiento, Direccion, IdLocalidad, Email, Telefono)
+                            VALUES (@DNI, @Nombre, @Apellido, @Sexo, @Nacionalidad, @FechaNacimiento, @Direccion, @IdLocalidad, @Email, @Telefono);
+                            SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+                        int idPersona;
+                        using (SqlCommand cmd = new SqlCommand(sqlPersona, cn, tx))
+                        {
+                            cmd.Parameters.Add("@DNI", SqlDbType.VarChar, 10).Value = persona.DNI;
+                            cmd.Parameters.Add("@Nombre", SqlDbType.VarChar, 50).Value = persona.Nombre;
+                            cmd.Parameters.Add("@Apellido", SqlDbType.VarChar, 50).Value = persona.Apellido;
+                            cmd.Parameters.Add("@Sexo", SqlDbType.Char, 1).Value = persona.Sexo;
+                            cmd.Parameters.Add("@Nacionalidad", SqlDbType.VarChar, 50).Value = persona.Nacionalidad;
+                            cmd.Parameters.Add("@FechaNacimiento", SqlDbType.Date).Value = persona.FechaNacimiento;
+                            cmd.Parameters.Add("@Direccion", SqlDbType.VarChar, 120).Value = persona.Direccion;
+                            cmd.Parameters.Add("@IdLocalidad", SqlDbType.Int).Value = persona.IdLocalidad;
+                            cmd.Parameters.Add("@Email", SqlDbType.VarChar, 120).Value = persona.Email;
+                            cmd.Parameters.Add("@Telefono", SqlDbType.VarChar, 30).Value = persona.Telefono;
+
+                            idPersona = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+
+                        const string sqlMedico = @"
+                            INSERT INTO Medicos (Legajo, IdPersona, IdEspecialidad)
+                            VALUES (@Legajo, @IdPersona, @IdEspecialidad);";
+
+                        using (SqlCommand cmd = new SqlCommand(sqlMedico, cn, tx))
+                        {
+                            cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
+                            cmd.Parameters.Add("@IdPersona", SqlDbType.Int).Value = idPersona;
+                            cmd.Parameters.Add("@IdEspecialidad", SqlDbType.Int).Value = medico.IdEspecialidad;
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        const string sqlUsuario = @"
+                            INSERT INTO Usuarios (NombreUsuario, Clave, IdRol, IdPersona)
+                            VALUES (@NombreUsuario, CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', @Clave), 2), 2, @IdPersona);";
+
+                        using (SqlCommand cmd = new SqlCommand(sqlUsuario, cn, tx))
+                        {
+                            cmd.Parameters.Add("@NombreUsuario", SqlDbType.VarChar, 50).Value = usuario.NombreUsuario;
+                            cmd.Parameters.Add("@Clave", SqlDbType.NVarChar, 100).Value = usuario.Clave;
+                            cmd.Parameters.Add("@IdPersona", SqlDbType.Int).Value = idPersona;
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        const string sqlHorario = @"
+                            INSERT INTO MedicosHorarios (Legajo, IdDia, HoraDesde, HoraHasta)
+                            VALUES (@Legajo, @IdDia, @HoraDesde, @HoraHasta);";
+
+                        foreach (int idDia in dias)
+                        {
+                            using (SqlCommand cmd = new SqlCommand(sqlHorario, cn, tx))
+                            {
+                                cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
+                                cmd.Parameters.Add("@IdDia", SqlDbType.TinyInt).Value = idDia;
+                                cmd.Parameters.Add("@HoraDesde", SqlDbType.Time).Value = horaDesde;
+                                cmd.Parameters.Add("@HoraHasta", SqlDbType.Time).Value = horaHasta;
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        tx.Commit();
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
     }
 }

@@ -14,7 +14,9 @@
         </div>
     </div>
 
-    <div class="tarjeta">
+          <asp:Label ID="lblError" runat="server" CssClass="aviso aviso-error" Visible="false" />
+
+  <div class="tarjeta">
         <div class="tarjeta-cab">
             <h2>Alta de médico</h2>
             <span class="nota">Los campos con * son obligatorios</span>
@@ -23,46 +25,45 @@
         <div class="tarjeta-cuerpo">
             <div class="fila">
                 <div class="campo">
-                    <label for="legajo">Legajo <span class="req">*</span></label>
-                    <input type="text" id="legajo" placeholder="MP-016" maxlength="10" />
+                    <label>Legajo <span class="req">*</span></label>
+                    <asp:TextBox ID="txtLegajo" runat="server" MaxLength="10" placeholder="MP-016" />
                 </div>
                 <div class="campo">
-                    <label for="dni">DNI <span class="req">*</span></label>
-                    <input type="text" id="dni" placeholder="Sin puntos" maxlength="10" />
+                    <label>DNI <span class="req">*</span></label>
+                    <asp:TextBox ID="txtDni" runat="server" MaxLength="10" placeholder="Sin puntos" />
                 </div>
                 <div class="campo">
-                    <label for="nombre">Nombre <span class="req">*</span></label>
-                    <input type="text" id="nombre" maxlength="50" />
+                    <label>Nombre <span class="req">*</span></label>
+                    <asp:TextBox ID="txtNombre" runat="server" MaxLength="50" />
                 </div>
                 <div class="campo">
-                    <label for="apellido">Apellido <span class="req">*</span></label>
-                    <input type="text" id="apellido" maxlength="50" />
+                    <label>Apellido <span class="req">*</span></label>
+                    <asp:TextBox ID="txtApellido" runat="server" MaxLength="50" />
                 </div>
             </div>
-
             <div class="fila">
                 <div class="campo">
-                    <label for="sexo">Sexo <span class="req">*</span></label>
-                    <select id="sexo">
-                        <option value="">Seleccione...</option>
-                        <option>Femenino</option>
-                        <option>Masculino</option>
-                        <option>Otro</option>
-                    </select>
+                    <label>Sexo <span class="req">*</span></label>
+                    <asp:DropDownList ID="ddlSexo" runat="server">
+                        <asp:ListItem Text="Seleccione..." Value="" />
+                        <asp:ListItem Text="Femenino" Value="F" />
+                        <asp:ListItem Text="Masculino" Value="M" />
+                        <asp:ListItem Text="Otro" Value="O" />
+                    </asp:DropDownList>
                 </div>
                 <div class="campo">
-                    <label for="nacionalidad">Nacionalidad <span class="req">*</span></label>
-                    <select id="nacionalidad">
-                        <option>Argentina</option>
-                        <option>Boliviana</option>
-                        <option>Chilena</option>
-                        <option>Paraguaya</option>
-                        <option>Uruguaya</option>
-                    </select>
+                    <label>Nacionalidad <span class="req">*</span></label>
+                    <asp:DropDownList ID="ddlNacionalidad" runat="server">
+                        <asp:ListItem Text="Argentina" Value="Argentina" />
+                        <asp:ListItem Text="Boliviana" Value="Boliviana" />
+                        <asp:ListItem Text="Chilena" Value="Chilena" />
+                        <asp:ListItem Text="Paraguaya" Value="Paraguaya" />
+                        <asp:ListItem Text="Uruguaya" Value="Uruguaya" />
+                    </asp:DropDownList>
                 </div>
                 <div class="campo">
-                    <label for="fechaNacimiento">Fecha de nacimiento <span class="req">*</span></label>
-                    <input type="date" id="fechaNacimiento" />
+                    <label>Fecha de nacimiento <span class="req">*</span></label>
+                    <asp:TextBox ID="txtFechaNacimiento" runat="server" TextMode="Date" />
                 </div>
                 <div class="campo">
                     <label for="ddlEspecialidad">Especialidad <span class="req">*</span></label>
@@ -99,31 +100,31 @@
                     </asp:DropDownList>
                 </div>
                 <div class="campo">
-                    <label for="direccion">Dirección <span class="req">*</span></label>
-                    <input type="text" id="direccion" maxlength="120" />
+                    <label>Dirección <span class="req">*</span></label>
+                    <asp:TextBox ID="txtDireccion" runat="server" MaxLength="120" />
                 </div>
                 <div class="campo">
-                    <label for="telefono">Teléfono <span class="req">*</span></label>
-                    <input type="tel" id="telefono" placeholder="11-0000-0000" maxlength="30" />
+                    <label>Teléfono <span class="req">*</span></label>
+                    <asp:TextBox ID="txtTelefono" runat="server" TextMode="Phone" MaxLength="30" placeholder="11-0000-0000" />
                 </div>
             </div>
 
             <div class="fila">
                 <div class="campo">
-                    <label for="email">Correo electrónico <span class="req">*</span></label>
-                    <input type="email" id="email" maxlength="120" />
+                    <label>Correo electrónico <span class="req">*</span></label>
+                    <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" MaxLength="120" />
                 </div>
                 <div class="campo">
-                    <label for="usuario">Usuario del sistema <span class="req">*</span></label>
-                    <input type="text" id="usuario" placeholder="usuario" maxlength="50" />
+                    <label>Usuario del sistema <span class="req">*</span></label>
+                    <asp:TextBox ID="txtUsuario" runat="server" MaxLength="50" placeholder="usuario" />
                 </div>
                 <div class="campo">
-                    <label for="clave">Contraseña <span class="req">*</span></label>
-                    <input type="password" id="clave" placeholder="********" maxlength="30" />
+                    <label>Contraseña <span class="req">*</span></label>
+                    <asp:TextBox ID="txtClave" runat="server" TextMode="Password" MaxLength="30" placeholder="********" />
                 </div>
                 <div class="campo">
-                    <label for="repetirClave">Repetir contraseña <span class="req">*</span></label>
-                    <input type="password" id="repetirClave" placeholder="********" maxlength="30" />
+                    <label>Repetir contraseña <span class="req">*</span></label>
+                    <asp:TextBox ID="txtRepetirClave" runat="server" TextMode="Password" MaxLength="30" placeholder="********" />
                 </div>
             </div>
         </div>
@@ -139,33 +140,26 @@
             <div class="fila">
                 <div class="campo">
                     <div class="etiqueta-campo">Días de atención <span class="req">*</span></div>
-                    <div class="dias">
-                        <label class="campo-check"><input type="checkbox" checked="checked" /> Lunes</label>
-                        <label class="campo-check"><input type="checkbox" /> Martes</label>
-                        <label class="campo-check"><input type="checkbox" checked="checked" /> Miércoles</label>
-                        <label class="campo-check"><input type="checkbox" /> Jueves</label>
-                        <label class="campo-check"><input type="checkbox" checked="checked" /> Viernes</label>
-                        <label class="campo-check"><input type="checkbox" /> Sábado</label>
-                    </div>
+                    <asp:CheckBoxList ID="cblDias" runat="server" RepeatDirection="Horizontal" RepeatLayout="Flow" CssClass="dias" />
                 </div>
             </div>
 
             <div class="fila">
                 <div class="campo">
-                    <label for="horaDesde">Hora desde <span class="req">*</span></label>
-                    <input type="time" id="horaDesde" value="08:00" />
+                    <label>Hora desde <span class="req">*</span></label>
+                    <asp:TextBox ID="txtHoraDesde" runat="server" TextMode="Time" Text="08:00" />
                 </div>
                 <div class="campo">
-                    <label for="horaHasta">Hora hasta <span class="req">*</span></label>
-                    <input type="time" id="horaHasta" value="12:00" />
+                    <label>Hora hasta <span class="req">*</span></label>
+                    <asp:TextBox ID="txtHoraHasta" runat="server" TextMode="Time" Text="12:00" />
                 </div>
                 <div class="campo">
-                    <label for="horaDesdeTarde">Hora desde (tarde)</label>
-                    <input type="time" id="horaDesdeTarde" value="14:00" />
+                    <label>Hora desde (tarde)</label>
+                    <asp:TextBox ID="txtHoraDesdeTarde" runat="server" TextMode="Time" Text="14:00" />
                 </div>
                 <div class="campo">
-                    <label for="horaHastaTarde">Hora hasta (tarde)</label>
-                    <input type="time" id="horaHastaTarde" value="18:00" />
+                    <label>Hora hasta (tarde)</label>
+                    <asp:TextBox ID="txtHoraHastaTarde" runat="server" TextMode="Time" Text="18:00" />
                 </div>
             </div>
 
