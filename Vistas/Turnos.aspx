@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Asignación de turnos - Clínica San Rafael" Language="C#" MasterPageFile="~/Site.Master" %>
+﻿<%@ Page Title="Asignación de turnos - Clínica San Rafael" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Turnos.aspx.cs" Inherits="Vistas.Turnos" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Contenido" runat="server">
 
@@ -10,225 +10,124 @@
             <p>Turnos otorgados por especialidad, médico, fecha y horario.</p>
         </div>
         <div class="botones">
-            <a class="btn btn-primario" href="TurnoAsignar.aspx">+ Asignar turno</a>
+            <asp:HyperLink ID="lnkAsignarTurno" runat="server" CssClass="btn btn-primario" NavigateUrl="TurnoAsignar.aspx" Text="+ Asignar turno" />
         </div>
     </div>
 
-    <% if (Request.QueryString["baja"] == "ok") { %>
-        <div class="aviso aviso-ok" role="status">
-            <span aria-hidden="true">&#10003;</span>
-            <div>El turno se canceló correctamente y el horario quedó disponible.</div>
-        </div>
-    <% } %>
+    <asp:Panel ID="pnlAviso" runat="server" CssClass="aviso aviso-ok" Visible="false" role="status">
+        <span aria-hidden="true">&#10003;</span>
+        <div><asp:Label ID="lblAviso" runat="server" /></div>
+    </asp:Panel>
 
     <div class="tarjeta">
         <div class="tarjeta-cab">
             <h2>Turnos asignados</h2>
-            <span class="nota">48 turnos registrados</span>
+            <asp:Label ID="lblRegistros" runat="server" CssClass="nota" />
         </div>
 
         <div class="filtros">
             <div class="fila">
                 <div class="campo">
-                    <label for="buscarTurno">Buscar paciente</label>
-                    <input type="text" id="buscarTurno" placeholder="DNI o apellido y nombre..." />
+                    <asp:Label ID="lblBuscar" runat="server" AssociatedControlID="txtBuscar" Text="Buscar paciente" />
+                    <asp:TextBox ID="txtBuscar" runat="server" placeholder="DNI o apellido y nombre..." />
                 </div>
                 <div class="campo">
-                    <label for="especialidadTurno">Especialidad</label>
-                    <select id="especialidadTurno">
-                        <option>Todas</option>
-                        <option>Clínica Médica</option>
-                        <option>Cardiología</option>
-                        <option>Dermatología</option>
-                        <option>Pediatría</option>
-                        <option>Ginecología</option>
-                        <option>Traumatología</option>
-                        <option>Neurología</option>
-                        <option>Oftalmología</option>
-                    </select>
+                    <asp:Label ID="lblEspecialidad" runat="server" AssociatedControlID="ddlEspecialidad" Text="Especialidad" />
+                    <asp:DropDownList ID="ddlEspecialidad" runat="server" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="ddlEspecialidad_SelectedIndexChanged">
+                        <asp:ListItem Text="Todas" Value="" />
+                    </asp:DropDownList>
                 </div>
                 <div class="campo">
-                    <label for="medicoTurno">Médico</label>
-                    <select id="medicoTurno">
-                        <option>Todos</option>
-                        <option>Dr. Gomez, Martin (MP-001)</option>
-                        <option>Dra. Fernandez, Ana (MP-002)</option>
-                        <option>Dr. Martinez, Diego (MP-003)</option>
-                        <option>Dra. Sosa, Carla (MP-004)</option>
-                    </select>
+                    <asp:Label ID="lblMedico" runat="server" AssociatedControlID="ddlMedico" Text="Médico" />
+                    <asp:DropDownList ID="ddlMedico" runat="server">
+                        <asp:ListItem Text="Todos" Value="" />
+                    </asp:DropDownList>
                 </div>
                 <div class="campo">
-                    <label for="estadoTurno">Estado</label>
-                    <select id="estadoTurno">
-                        <option>Todos</option>
-                        <option>Presente</option>
-                        <option>Ausente</option>
-                        <option>Pendiente</option>
-                    </select>
+                    <asp:Label ID="lblEstado" runat="server" AssociatedControlID="ddlEstado" Text="Estado" />
+                    <asp:DropDownList ID="ddlEstado" runat="server">
+                        <asp:ListItem Text="Todos" Value="" />
+                        <asp:ListItem Text="Pendiente" Value="1" />
+                        <asp:ListItem Text="Presente" Value="2" />
+                        <asp:ListItem Text="Ausente" Value="3" />
+                    </asp:DropDownList>
                 </div>
             </div>
             <div class="fila">
                 <div class="campo medio">
-                    <label for="desdeTurno">Desde</label>
-                    <input type="date" id="desdeTurno" value="2026-11-01" />
+                    <asp:Label ID="lblDesde" runat="server" AssociatedControlID="txtDesde" Text="Desde" />
+                    <asp:TextBox ID="txtDesde" runat="server" TextMode="Date" />
                 </div>
                 <div class="campo medio">
-                    <label for="hastaTurno">Hasta</label>
-                    <input type="date" id="hastaTurno" value="2026-11-30" />
+                    <asp:Label ID="lblHasta" runat="server" AssociatedControlID="txtHasta" Text="Hasta" />
+                    <asp:TextBox ID="txtHasta" runat="server" TextMode="Date" />
                 </div>
                 <div class="acciones-filtro">
-                    <a class="btn btn-azul" href="Turnos.aspx">Filtrar</a>
-                    <a class="btn btn-secundario" href="Turnos.aspx">Limpiar</a>
+                    <asp:Button ID="btnFiltrar" runat="server" Text="Filtrar" CssClass="btn btn-azul" OnClick="btnFiltrar_Click" />
+                    <asp:Button ID="btnLimpiar" runat="server" Text="Limpiar" CssClass="btn btn-secundario" OnClick="btnLimpiar_Click" />
                 </div>
             </div>
         </div>
 
         <div class="tabla-scroll">
-            <table class="grid">
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Hora</th>
-                        <th>Paciente</th>
-                        <th>Médico</th>
-                        <th>Especialidad</th>
-                        <th>Estado</th>
-                        <th class="acciones">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="principal">13/11/2026</td>
-                        <td>08:00</td>
-                        <td>Gonzalez, Maria</td>
-                        <td>Dr. Gomez, Martin</td>
-                        <td>Clínica Médica</td>
-                        <td><span class="badge badge-presente">Presente</span></td>
-                        <td class="acciones">
-                            <a class="btn-link" href="TurnoAsignar.aspx">Editar</a>
-                            <a class="btn-link peligro" href="Turnos.aspx?baja=1">Eliminar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="principal">13/11/2026</td>
-                        <td>09:00</td>
-                        <td>Rodriguez, Juan</td>
-                        <td>Dra. Fernandez, Ana</td>
-                        <td>Cardiología</td>
-                        <td><span class="badge badge-ausente">Ausente</span></td>
-                        <td class="acciones">
-                            <a class="btn-link" href="TurnoAsignar.aspx">Editar</a>
-                            <a class="btn-link peligro" href="Turnos.aspx?baja=1">Eliminar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="principal">13/11/2026</td>
-                        <td>10:00</td>
-                        <td>Lopez, Lucia</td>
-                        <td>Dr. Martinez, Diego</td>
-                        <td>Dermatología</td>
-                        <td><span class="badge badge-pendiente">Pendiente</span></td>
-                        <td class="acciones">
-                            <a class="btn-link" href="TurnoAsignar.aspx">Editar</a>
-                            <a class="btn-link peligro" href="Turnos.aspx?baja=1">Eliminar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="principal">13/11/2026</td>
-                        <td>11:00</td>
-                        <td>Perez, Sofia</td>
-                        <td>Dra. Sosa, Carla</td>
-                        <td>Pediatría</td>
-                        <td><span class="badge badge-presente">Presente</span></td>
-                        <td class="acciones">
-                            <a class="btn-link" href="TurnoAsignar.aspx">Editar</a>
-                            <a class="btn-link peligro" href="Turnos.aspx?baja=1">Eliminar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="principal">16/11/2026</td>
-                        <td>08:00</td>
-                        <td>Diaz, Carlos</td>
-                        <td>Dr. Romero, Pablo</td>
-                        <td>Ginecología</td>
-                        <td><span class="badge badge-pendiente">Pendiente</span></td>
-                        <td class="acciones">
-                            <a class="btn-link" href="TurnoAsignar.aspx">Editar</a>
-                            <a class="btn-link peligro" href="Turnos.aspx?baja=1">Eliminar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="principal">16/11/2026</td>
-                        <td>09:00</td>
-                        <td>Martinez, Diego</td>
-                        <td>Dra. Lopez, Lucia</td>
-                        <td>Traumatología</td>
-                        <td><span class="badge badge-pendiente">Pendiente</span></td>
-                        <td class="acciones">
-                            <a class="btn-link" href="TurnoAsignar.aspx">Editar</a>
-                            <a class="btn-link peligro" href="Turnos.aspx?baja=1">Eliminar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="principal">16/11/2026</td>
-                        <td>10:00</td>
-                        <td>Fernandez, Ana</td>
-                        <td>Dr. Diaz, Carlos</td>
-                        <td>Neurología</td>
-                        <td><span class="badge badge-pendiente">Pendiente</span></td>
-                        <td class="acciones">
-                            <a class="btn-link" href="TurnoAsignar.aspx">Editar</a>
-                            <a class="btn-link peligro" href="Turnos.aspx?baja=1">Eliminar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="principal">17/11/2026</td>
-                        <td>14:00</td>
-                        <td>Romero, Pablo</td>
-                        <td>Dra. Perez, Sofia</td>
-                        <td>Oftalmología</td>
-                        <td><span class="badge badge-pendiente">Pendiente</span></td>
-                        <td class="acciones">
-                            <a class="btn-link" href="TurnoAsignar.aspx">Editar</a>
-                            <a class="btn-link peligro" href="Turnos.aspx?baja=1">Eliminar</a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <asp:GridView ID="gvTurnos" runat="server"
+                AutoGenerateColumns="false"
+                CssClass="grid"
+                GridLines="None"
+                UseAccessibleHeader="true"
+                ShowHeaderWhenEmpty="true"
+                EmptyDataText="No se encontraron turnos."
+                DataKeyNames="IdTurno"
+                AllowPaging="true"
+                OnPageIndexChanging="gvTurnos_PageIndexChanging"
+                PageSize="8"
+                OnRowCommand="gvTurnos_RowCommand">
+                <Columns>
+                    <asp:TemplateField HeaderText="Fecha" ItemStyle-CssClass="principal">
+                        <ItemTemplate><%# ((DateTime)Eval("Fecha")).ToString("dd/MM/yyyy") %></ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Hora">
+                        <ItemTemplate><%# ((TimeSpan)Eval("Hora")).ToString(@"hh\:mm") %></ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:BoundField DataField="Paciente" HeaderText="Paciente" />
+                    <asp:BoundField DataField="Medico" HeaderText="Médico" />
+                    <asp:BoundField DataField="Especialidad" HeaderText="Especialidad" />
+                    <asp:TemplateField HeaderText="Estado">
+                        <ItemTemplate>
+                            <span class='<%# "badge " + ObtenerClaseBadge(Eval("EstadoTurno").ToString()) %>'><%# Eval("EstadoTurno") %></span>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Acciones" HeaderStyle-CssClass="acciones" ItemStyle-CssClass="acciones">
+                        <ItemTemplate>
+                            <asp:LinkButton ID="lnkEliminar" runat="server" CssClass="btn-link peligro" Text="Eliminar"
+                                CommandName="Eliminar" CommandArgument='<%# Eval("IdTurno") %>' CausesValidation="false" />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                </Columns>
+            </asp:GridView>
         </div>
 
         <div class="paginador">
-            <span class="info">Mostrando 1 a 8 de 48 registros</span>
-            <div class="paginas">
-                <a href="Turnos.aspx" aria-label="Anterior">&laquo;</a>
-                <span class="actual">1</span>
-                <a href="Turnos.aspx">2</a>
-                <a href="Turnos.aspx">3</a>
-                <a href="Turnos.aspx">4</a>
-                <a href="Turnos.aspx">5</a>
-                <a href="Turnos.aspx">6</a>
-                <a href="Turnos.aspx" aria-label="Siguiente">&raquo;</a>
-            </div>
+            <asp:Label ID="lblResumen" runat="server" CssClass="info" />
         </div>
     </div>
 
-    <% if (Request.QueryString["baja"] == "1") { %>
-        <div class="velo">
-            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloBajaTurno">
-                <div class="modal-cab">
-                    <div class="icono" aria-hidden="true">!</div>
-                    <h3 id="tituloBajaTurno">Confirmar baja de turno</h3>
-                </div>
-                <div class="modal-cuerpo">
-                    <p>¿Está seguro que desea eliminar el turno de <b>Gonzalez, Maria</b> del <b>13/11/2026 a las 08:00</b>?</p>
-                    <p>El turno se marca como <b>cancelado</b> y el horario vuelve a quedar disponible para el profesional.</p>
-                </div>
-                <div class="modal-pie">
-                    <a class="btn btn-secundario" href="Turnos.aspx">Cancelar</a>
-                    <a class="btn btn-peligro" href="Turnos.aspx?baja=ok">Sí, eliminar</a>
-                </div>
+    <asp:Panel ID="pnlConfirmarBaja" runat="server" CssClass="velo" Visible="false">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloBajaTurno">
+            <div class="modal-cab">
+                <div class="icono" aria-hidden="true">!</div>
+                <h3 id="tituloBajaTurno">Confirmar baja de turno</h3>
+            </div>
+            <div class="modal-cuerpo">
+                <p>¿Está seguro que desea eliminar el turno de <b><asp:Label ID="lblPacienteBaja" runat="server" /></b> del <b><asp:Label ID="lblFechaHoraBaja" runat="server" /></b>?</p>
+                <p>El turno se marca como <b>cancelado</b> y el horario vuelve a quedar disponible para el profesional.</p>
+                <asp:HiddenField ID="hfIdTurnoBaja" runat="server" />
+            </div>
+            <div class="modal-pie">
+                <asp:Button ID="btnCancelarBaja" runat="server" Text="Cancelar" CssClass="btn btn-secundario" CausesValidation="false" OnClick="btnCancelarBaja_Click" />
+                <asp:Button ID="btnConfirmarBaja" runat="server" Text="Sí, eliminar" CssClass="btn btn-peligro" OnClick="btnConfirmarBaja_Click" />
             </div>
         </div>
-    <% } %>
+    </asp:Panel>
 
 </asp:Content>

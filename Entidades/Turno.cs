@@ -1,17 +1,16 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Entidades
 {
+    // Representa la fila del listado de turnos (Turnos + Medicos +
+    // Personas x2 + Especialidades + EstadosTurno).
     public class Turno
     {
         public int IdTurno { get; set; }
         public DateTime Fecha { get; set; }
         public TimeSpan Hora { get; set; }
         public string Legajo { get; set; }
+        public string Medico { get; set; }
         public int IdEspecialidad { get; set; }
         public string Especialidad { get; set; }
         public int IdPaciente { get; set; }

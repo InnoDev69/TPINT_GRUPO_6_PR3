@@ -1,10 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
 using Datos;
 using Entidades;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Negocio
 {
@@ -22,18 +20,109 @@ namespace Negocio
             return id > 0;
         }
 
+        // los legajos se cargan como "MP-001", "MP-002", etc. el ">=10" original era un
+        // copy-paste del chequeo de DNI y nunca iba a dar true con un legajo real
         public bool EsLegajoValido(string legajo)
         {
-            return !string.IsNullOrWhiteSpace(legajo) && legajo.Trim().Length >= 10;
+            return !string.IsNullOrWhiteSpace(legajo) && legajo.Trim().Length >= 4 && legajo.Trim().Length <= 10;
         }
 
         public bool DarDeBaja(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
                 return false;
             }
+
             return dao.BajaLogica(id) > 0;
+        }
+
+        public List<Turno> Listar(string texto, int idEspecialidad, string legajo, byte idEstadoTurno, DateTime? desde, DateTime? hasta)
+        {
+            return dao.Listar(texto, idEspecialidad, legajo, idEstadoTurno, desde, hasta);
+        }
+
+        public Turno ObtenerPorId(int idTurno)
+        {
+            if (idTurno <= 0)
+            {
+                return null;
+            }
+
+            return dao.ObtenerPorId(idTurno);
+        }
+
+        public List<FranjaHoraria> ObtenerAgendaDia(string legajo, DateTime fecha)
+        {
+            if (!EsLegajoValido(legajo))
+            {
+                return new List<FranjaHoraria>();
+            }
+
+            return dao.ObtenerAgendaDia(legajo, fecha);
+        }
+
+        public List<TimeSpan> ObtenerHorariosDisponibles(string legajo, DateTime fecha)
+        {
+            if (!EsLegajoValido(legajo))
+            {
+                return new List<TimeSpan>();
+            }
+
+            return dao.ObtenerHorariosDisponibles(legajo, fecha);
+        }
+
+        // Alta de turno: valida los datos basicos y que el horario elegido siga libre
+        // (puede haber cambiado entre que se cargo la pantalla y el click en Guardar)
+        // El UNIQUE INDEX filtrado de Turnos la ultima "verificacion" ante dos
+        // usuarios pidiendo el mismo horario al mismo tiempo
+        public int Alta(Turno turno)
+        {
+            ValidarTurno(turno);
+
+            List<TimeSpan> disponibles = dao.ObtenerHorariosDisponibles(turno.Legajo, turno.Fecha);
+
+            if (!disponibles.Contains(turno.Hora))
+            {
+                throw new ArgumentException("El horario seleccionado ya no está disponible. Elija otro.", nameof(turno));
+            }
+
+            try
+            {
+                return dao.Alta(turno);
+            }
+            catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+            {
+                throw new ArgumentException("El médico ya tiene un turno asignado en esa fecha y horario.", nameof(turno));
+            }
+        }
+
+        private void ValidarTurno(Turno turno)
+        {
+            if (turno == null)
+            {
+                throw new ArgumentNullException(nameof(turno));
+            }
+
+            if (!EsLegajoValido(turno.Legajo))
+            {
+                throw new ArgumentException("Seleccione un médico.", nameof(turno));
+            }
+
+            if (turno.IdEspecialidad <= 0)
+            {
+                throw new ArgumentException("Seleccione una especialidad.", nameof(turno));
+            }
+
+            if (turno.IdPaciente <= 0)
+            {
+                throw new ArgumentException("Seleccione un paciente.", nameof(turno));
+            }
+
+            if (turno.Fecha.Date < DateTime.Today)
+            {
+                throw new ArgumentException("La fecha del turno no puede ser anterior a hoy.", nameof(turno));
+            }
         }
     }
 }

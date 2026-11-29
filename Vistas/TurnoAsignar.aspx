@@ -1,8 +1,8 @@
-﻿<%@ Page Title="Asignar turno - Clínica San Rafael" Language="C#" MasterPageFile="~/Site.Master" %>
+﻿<%@ Page Title="Asignar turno - Clínica San Rafael" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="TurnoAsignar.aspx.cs" Inherits="Vistas.TurnoAsignar" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Contenido" runat="server">
 
-    <div class="migas"><a href="Default.aspx">Inicio</a> / Asignar turno</div>
+    <div class="migas"><a href="Default.aspx">Inicio</a> / <a href="Turnos.aspx">Asignación de turnos</a> / Asignar turno</div>
 
     <div class="titulo-pagina">
         <div>
@@ -10,9 +10,19 @@
             <p>Seleccione especialidad, médico, paciente, fecha y horario.</p>
         </div>
         <div class="botones">
-            <a class="btn btn-secundario" href="Turnos.aspx">Volver al listado</a>
+            <asp:HyperLink ID="lnkVolver" runat="server" CssClass="btn btn-secundario" NavigateUrl="Turnos.aspx" Text="Volver al listado" />
         </div>
     </div>
+
+    <asp:Panel ID="pnlAvisoOk" runat="server" CssClass="aviso aviso-ok" Visible="false" role="status">
+        <span aria-hidden="true">&#10003;</span>
+        <div>El turno se guardó correctamente en la base de datos.</div>
+    </asp:Panel>
+
+    <asp:Panel ID="pnlAvisoError" runat="server" CssClass="aviso aviso-error" Visible="false" role="alert">
+        <span aria-hidden="true">&#9888;</span>
+        <div><asp:Label ID="lblAvisoError" runat="server" /></div>
+    </asp:Panel>
 
     <div class="turno-grid">
 
@@ -25,67 +35,65 @@
             <div class="tarjeta-cuerpo">
                 <div class="fila">
                     <div class="campo">
-                        <label for="especialidad">Especialidad <span class="req">*</span></label>
-                        <select id="especialidad">
-                            <option>Clínica Médica</option>
-                            <option>Cardiología</option>
-                            <option>Dermatología</option>
-                            <option>Pediatría</option>
-                            <option>Ginecología</option>
-                            <option>Traumatología</option>
-                            <option>Neurología</option>
-                            <option>Oftalmología</option>
-                        </select>
+                        <asp:Label ID="lblEspecialidad" runat="server" AssociatedControlID="ddlEspecialidad">Especialidad <span class="req">*</span></asp:Label>
+                        <asp:DropDownList ID="ddlEspecialidad" runat="server" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="ddlEspecialidad_SelectedIndexChanged">
+                            <asp:ListItem Text="Seleccione una especialidad" Value="" />
+                        </asp:DropDownList>
+                        <asp:RequiredFieldValidator ID="rfvEspecialidad" runat="server" ControlToValidate="ddlEspecialidad"
+                            InitialValue="" ValidationGroup="turno" Display="Dynamic" CssClass="error-campo"
+                            ErrorMessage="Seleccione la especialidad." />
                     </div>
                     <div class="campo">
-                        <label for="medico">Médico <span class="req">*</span></label>
-                        <select id="medico">
-                            <option>Dr. Gomez, Martin (MP-001)</option>
-                            <option>Dra. Fernandez, Ana (MP-002)</option>
-                            <option>Dr. Martinez, Diego (MP-003)</option>
-                            <option>Dra. Sosa, Carla (MP-004)</option>
-                        </select>
+                        <asp:Label ID="lblMedico" runat="server" AssociatedControlID="ddlMedico">Médico <span class="req">*</span></asp:Label>
+                        <asp:DropDownList ID="ddlMedico" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlMedico_SelectedIndexChanged">
+                            <asp:ListItem Text="Seleccione una especialidad primero" Value="" />
+                        </asp:DropDownList>
+                        <asp:RequiredFieldValidator ID="rfvMedico" runat="server" ControlToValidate="ddlMedico"
+                            InitialValue="" ValidationGroup="turno" Display="Dynamic" CssClass="error-campo"
+                            ErrorMessage="Seleccione el médico." />
                     </div>
                 </div>
 
                 <div class="fila">
                     <div class="campo">
-                        <label for="paciente">Paciente <span class="req">*</span></label>
-                        <select id="paciente">
-                            <option>Gonzalez, Maria - DNI 30.114.587</option>
-                            <option>Rodriguez, Juan - DNI 28.902.331</option>
-                            <option>Lopez, Lucia - DNI 31.455.902</option>
-                            <option>Perez, Sofia - DNI 33.201.447</option>
-                            <option>Diaz, Carlos - DNI 26.778.120</option>
-                        </select>
+                        <asp:Label ID="lblPaciente" runat="server" AssociatedControlID="ddlPaciente">Paciente <span class="req">*</span></asp:Label>
+                        <asp:DropDownList ID="ddlPaciente" runat="server">
+                            <asp:ListItem Text="Seleccione un paciente" Value="" />
+                        </asp:DropDownList>
+                        <asp:RequiredFieldValidator ID="rfvPaciente" runat="server" ControlToValidate="ddlPaciente"
+                            InitialValue="" ValidationGroup="turno" Display="Dynamic" CssClass="error-campo"
+                            ErrorMessage="Seleccione el paciente." />
                     </div>
                 </div>
 
                 <div class="fila">
                     <div class="campo">
-                        <label for="fecha">Fecha <span class="req">*</span></label>
-                        <input type="date" id="fecha" value="2026-11-16" />
+                        <asp:Label ID="lblFecha" runat="server" AssociatedControlID="txtFecha">Fecha <span class="req">*</span></asp:Label>
+                        <asp:TextBox ID="txtFecha" runat="server" TextMode="Date" AutoPostBack="true" OnTextChanged="txtFecha_TextChanged" />
+                        <asp:RequiredFieldValidator ID="rfvFecha" runat="server" ControlToValidate="txtFecha"
+                            ValidationGroup="turno" Display="Dynamic" CssClass="error-campo"
+                            ErrorMessage="Ingrese la fecha." />
                     </div>
                     <div class="campo">
-                        <label for="horario">Horario disponible <span class="req">*</span></label>
-                        <select id="horario">
-                            <option>09:00</option>
-                            <option>10:00</option>
-                            <option>11:00</option>
-                            <option>14:00</option>
-                            <option>15:00</option>
-                        </select>
+                        <asp:Label ID="lblHorario" runat="server" AssociatedControlID="ddlHorario">Horario disponible <span class="req">*</span></asp:Label>
+                        <asp:DropDownList ID="ddlHorario" runat="server">
+                            <asp:ListItem Text="Elija médico y fecha primero" Value="" />
+                        </asp:DropDownList>
+                        <asp:RequiredFieldValidator ID="rfvHorario" runat="server" ControlToValidate="ddlHorario"
+                            InitialValue="" ValidationGroup="turno" Display="Dynamic" CssClass="error-campo"
+                            ErrorMessage="Seleccione un horario disponible." />
                     </div>
                 </div>
 
-                <div class="aviso aviso-info">
+                <asp:Panel ID="pnlInfoMedico" runat="server" CssClass="aviso aviso-info" Visible="false">
                     <span aria-hidden="true">i</span>
-                    <div>El médico <b>Dr. Gomez, Martin</b> atiende los días <b>lunes, miércoles y viernes</b> de 08:00 a 12:00 y de 14:00 a 18:00. La fecha seleccionada es <b>lunes 16/11/2026</b>.</div>
-                </div>
+                    <div><asp:Label ID="lblInfoMedico" runat="server" /></div>
+                </asp:Panel>
 
                 <div class="botones">
-                    <a class="btn btn-primario" href="TurnoAsignar.aspx?error=1">Guardar turno</a>
-                    <a class="btn btn-secundario" href="Turnos.aspx">Cancelar</a>
+                    <asp:Button ID="btnGuardar" runat="server" Text="Guardar turno" CssClass="btn btn-primario"
+                        ValidationGroup="turno" OnClick="btnGuardar_Click" />
+                    <asp:HyperLink ID="lnkCancelar" runat="server" CssClass="btn btn-secundario" NavigateUrl="Turnos.aspx" Text="Cancelar" />
                 </div>
             </div>
         </div>
@@ -93,7 +101,7 @@
         <div class="tarjeta">
             <div class="tarjeta-cab">
                 <h2>Agenda del día</h2>
-                <span class="nota">Lunes 16/11/2026</span>
+                <asp:Label ID="lblDiaAgenda" runat="server" CssClass="nota" />
             </div>
 
             <div class="tabla-scroll">
@@ -106,43 +114,20 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="principal">08:00</td>
-                            <td>Disponible</td>
-                            <td><span class="badge badge-neutro">Libre</span></td>
-                        </tr>
-                        <tr>
-                            <td class="principal">09:00</td>
-                            <td>Rodriguez, Juan</td>
-                            <td><span class="badge badge-pendiente">Pendiente</span></td>
-                        </tr>
-                        <tr>
-                            <td class="principal">10:00</td>
-                            <td>Lopez, Lucia</td>
-                            <td><span class="badge badge-pendiente">Pendiente</span></td>
-                        </tr>
-                        <tr>
-                            <td class="principal">11:00</td>
-                            <td>Disponible</td>
-                            <td><span class="badge badge-neutro">Libre</span></td>
-                        </tr>
-                        <tr>
-                            <td class="principal">14:00</td>
-                            <td>Perez, Sofia</td>
-                            <td><span class="badge badge-presente">Presente</span></td>
-                        </tr>
+                        <asp:Repeater ID="rptAgenda" runat="server">
+                            <ItemTemplate>
+                                <tr>
+                                    <td class="principal"><%# ((TimeSpan)Eval("Hora")).ToString(@"hh\:mm") %></td>
+                                    <td><%# Eval("Paciente") %></td>
+                                    <td><span class='<%# "badge " + ObtenerClaseBadge(Eval("Estado").ToString()) %>'><%# Eval("Estado") %></span></td>
+                                </tr>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </tbody>
                 </table>
             </div>
         </div>
 
     </div>
-
-    <% if (Request.QueryString["error"] == "1") { %>
-        <div class="aviso aviso-error" role="alert">
-            <span aria-hidden="true">&#9888;</span>
-            <div><b>El médico ya tiene un turno asignado en esa fecha y horario.</b> Seleccione otro horario disponible.</div>
-        </div>
-    <% } %>
 
 </asp:Content>
