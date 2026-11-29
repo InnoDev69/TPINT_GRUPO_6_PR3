@@ -11,6 +11,8 @@ namespace Entidades
         public int IdEspecialidad { get; set; }
         public string Especialidad { get; set; }
         public int CantidadTurnos { get; set; }
+        public int CantidadPresentes { get; set; }
+        public int CantidadAusentes { get; set; }
         public decimal PorcentajeTurnos { get; set; }
     }
 }

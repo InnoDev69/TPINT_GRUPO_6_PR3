@@ -228,7 +228,8 @@ namespace Datos
             return Convert.ToInt32(resultado);
         }
 
-        public InformeAsistencia ObtenerInformeAsistencia(DateTime fechaDesde, DateTime fechaHasta)
+        // idEspecialidad en 0 = sin filtro (informe de todas las especialidades)
+        public InformeAsistencia ObtenerInformeAsistencia(DateTime fechaDesde, DateTime fechaHasta, int idEspecialidad)
         {
             const string consulta = @"SELECT
                                         COUNT(*) AS TotalTurnos,
@@ -238,12 +239,14 @@ namespace Datos
                                     FROM Turnos
                                     WHERE EstadoRegistro = 1
                                         AND Fecha >= @FechaDesde
-                                        AND Fecha <= @FechaHasta;";
+                                        AND Fecha <= @FechaHasta
+                                        AND (@IdEspecialidad = 0 OR IdEspecialidad = @IdEspecialidad);";
 
             var parametros = new[]
             {
                 new SqlParameter("@FechaDesde", SqlDbType.Date) { Value = fechaDesde.Date },
-                new SqlParameter("@FechaHasta", SqlDbType.Date) { Value = fechaHasta.Date }
+                new SqlParameter("@FechaHasta", SqlDbType.Date) { Value = fechaHasta.Date },
+                new SqlParameter("@IdEspecialidad", SqlDbType.Int) { Value = idEspecialidad }
             };
 
             var lista = AccesoDatos.Listar(consulta, dr =>
@@ -273,23 +276,28 @@ namespace Datos
             return lista.Count > 0 ? lista[0] : new InformeAsistencia { FechaDesde = fechaDesde.Date, FechaHasta = fechaHasta.Date };
         }
 
-        public List<InformeEspecialidad> ObtenerInformePorEspecialidad(DateTime fechaDesde, DateTime fechaHasta)
+        // idEspecialidad en 0 = sin filtro (todas las especialidades, una fila por cada una)
+        public List<InformeEspecialidad> ObtenerInformePorEspecialidad(DateTime fechaDesde, DateTime fechaHasta, int idEspecialidad)
         {
             const string consulta = @"SELECT e.IdEspecialidad, e.Descripcion AS Especialidad,
-                                      COUNT(t.IdTurno) AS CantidadTurnos
+                                      COUNT(t.IdTurno) AS CantidadTurnos,
+                                      SUM(CASE WHEN t.IdEstadoTurno = 2 THEN 1 ELSE 0 END) AS CantidadPresentes,
+                                      SUM(CASE WHEN t.IdEstadoTurno = 3 THEN 1 ELSE 0 END) AS CantidadAusentes
                                       FROM Especialidades e
                                       LEFT JOIN Turnos t
                                         ON t.IdEspecialidad = e.IdEspecialidad
                                         AND t.EstadoRegistro = 1
                                         AND t.Fecha >= @FechaDesde
                                         AND t.Fecha <= @FechaHasta
+                                     WHERE (@IdEspecialidad = 0 OR e.IdEspecialidad = @IdEspecialidad)
                                      GROUP BY e.IdEspecialidad, e.Descripcion
                                      ORDER BY CantidadTurnos DESC, e.Descripcion ASC;";
 
             var parametros = new[]
             {
                 new SqlParameter("@FechaDesde", SqlDbType.Date) { Value = fechaDesde.Date },
-                new SqlParameter("@FechaHasta", SqlDbType.Date) { Value = fechaHasta.Date }
+                new SqlParameter("@FechaHasta", SqlDbType.Date) { Value = fechaHasta.Date },
+                new SqlParameter("@IdEspecialidad", SqlDbType.Int) { Value = idEspecialidad }
             };
 
             var filas = AccesoDatos.Listar(consulta, dr => new InformeEspecialidad
@@ -297,6 +305,8 @@ namespace Datos
                 IdEspecialidad = dr.GetInt32(dr.GetOrdinal("IdEspecialidad")),
                 Especialidad = dr["Especialidad"] as string,
                 CantidadTurnos = dr["CantidadTurnos"] == DBNull.Value ? 0 : Convert.ToInt32(dr["CantidadTurnos"]),
+                CantidadPresentes = dr["CantidadPresentes"] == DBNull.Value ? 0 : Convert.ToInt32(dr["CantidadPresentes"]),
+                CantidadAusentes = dr["CantidadAusentes"] == DBNull.Value ? 0 : Convert.ToInt32(dr["CantidadAusentes"]),
                 PorcentajeTurnos = 0m
             }, parametros);
 

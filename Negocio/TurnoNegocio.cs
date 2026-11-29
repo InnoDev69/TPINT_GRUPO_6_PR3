@@ -125,23 +125,25 @@ namespace Negocio
             }
         }
 
-        public InformeAsistencia ObtenerInformeAsistencia(DateTime fechaDesde, DateTime fechaHasta)
-        {
-            if(fechaDesde.Date > fechaHasta.Date)
-            {
-                throw new ArgumentException("La fecha 'desde'no puede ser posterior a la fecha 'Hasta'");
-            }
-            return dao.ObtenerInformeAsistencia(fechaDesde, fechaHasta);
-        }
-
-        public List<InformeEspecialidad> ObtenerInformePorEspecialidad(DateTime fechaDesde, DateTime fechaHasta)
+        // idEspecialidad en 0 = informe de todas las especialidades juntas
+        public InformeAsistencia ObtenerInformeAsistencia(DateTime fechaDesde, DateTime fechaHasta, int idEspecialidad)
         {
             if (fechaDesde.Date > fechaHasta.Date)
             {
                 throw new ArgumentException("La fecha 'Desde' no puede ser posterior a la fecha 'Hasta'.");
             }
 
-            return dao.ObtenerInformePorEspecialidad(fechaDesde, fechaHasta);
+            return dao.ObtenerInformeAsistencia(fechaDesde, fechaHasta, idEspecialidad);
+        }
+
+        public List<InformeEspecialidad> ObtenerInformePorEspecialidad(DateTime fechaDesde, DateTime fechaHasta, int idEspecialidad)
+        {
+            if (fechaDesde.Date > fechaHasta.Date)
+            {
+                throw new ArgumentException("La fecha 'Desde' no puede ser posterior a la fecha 'Hasta'.");
+            }
+
+            return dao.ObtenerInformePorEspecialidad(fechaDesde, fechaHasta, idEspecialidad);
         }
     }
 }

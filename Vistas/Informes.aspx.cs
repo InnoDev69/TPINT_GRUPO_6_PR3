@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Web.UI.WebControls;
+using Entidades;
+using Negocio;
+
+namespace Vistas
+{
+    public partial class Informes : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                CargarEspecialidades();
+                txtDesde.Text = DateTime.Today.AddMonths(-2).ToString("yyyy-MM-dd");
+                txtHasta.Text = DateTime.Today.ToString("yyyy-MM-dd");
+                GenerarInforme();
+            }
+        }
+
+        protected void btnGenerar_Click(object sender, EventArgs e)
+        {
+            gvDetalle.PageIndex = 0;
+            GenerarInforme();
+        }
+
+        protected void gvDetalle_PageIndexChanging(object sender, GridViewPageEventArgs e)
+        {
+            gvDetalle.PageIndex = e.NewPageIndex;
+            GenerarInforme();
+        }
+
+        protected string ObtenerClaseBadge(string estado)
+        {
+            return estado == "Presente" ? "badge-presente" : "badge-ausente";
+        }
+
+        private void CargarEspecialidades()
+        {
+            EspecialidadNegocio negocio = new EspecialidadNegocio();
+
+            ddlEspecialidad.DataSource = negocio.Listar();
+            ddlEspecialidad.DataTextField = "Descripcion";
+            ddlEspecialidad.DataValueField = "IdEspecialidad";
+            ddlEspecialidad.DataBind();
+        }
+
+        private void GenerarInforme()
+        {
+            if (!DateTime.TryParse(txtDesde.Text, out DateTime desde))
+            {
+                desde = DateTime.Today.AddMonths(-2);
+            }
+
+            if (!DateTime.TryParse(txtHasta.Text, out DateTime hasta))
+            {
+                hasta = DateTime.Today;
+            }
+
+            int.TryParse(ddlEspecialidad.SelectedValue, out int idEspecialidad);
+
+            lblRangoAsistencia.Text = desde.ToString("dd/MM/yyyy") + " al " + hasta.ToString("dd/MM/yyyy");
+
+            TurnoNegocio negocio = new TurnoNegocio();
+
+            PintarAsistencia(negocio.ObtenerInformeAsistencia(desde, hasta, idEspecialidad));
+
+            gvEspecialidad.DataSource = negocio.ObtenerInformePorEspecialidad(desde, hasta, idEspecialidad);
+            gvEspecialidad.DataBind();
+
+            CargarDetalle(negocio, desde, hasta, idEspecialidad);
+        }
+
+        private void PintarAsistencia(InformeAsistencia informe)
+        {
+            CultureInfo esAr = CultureInfo.GetCultureInfo("es-AR");
+
+            lblPctPresentes.Text = informe.PorcentajePresentes.ToString("0.0", esAr) + "%";
+            lblCantPresentes.Text = informe.CantidadPresentes.ToString();
+            lblPctPresentesFila.Text = informe.PorcentajePresentes.ToString("0.0", esAr) + "%";
+            lblCantAusentes.Text = informe.CantidadAusentes.ToString();
+            lblPctAusentesFila.Text = informe.PorcentajeAusentes.ToString("0.0", esAr) + "%";
+            lblTotalCerrados.Text = (informe.CantidadPresentes + informe.CantidadAusentes).ToString();
+
+            string porcentaje = informe.PorcentajePresentes.ToString(CultureInfo.InvariantCulture);
+            circuloAsistencia.Style["background"] = "conic-gradient(var(--verde) 0 " + porcentaje + "%, var(--rojo) 0 100%)";
+        }
+
+        private void CargarDetalle(TurnoNegocio negocio, DateTime desde, DateTime hasta, int idEspecialidad)
+        {
+            List<Turno> presentes = negocio.Listar(string.Empty, idEspecialidad, string.Empty, 2, desde, hasta);
+            List<Turno> ausentes = negocio.Listar(string.Empty, idEspecialidad, string.Empty, 3, desde, hasta);
+
+            List<Turno> detalle = presentes.Concat(ausentes)
+                .OrderBy(t => t.Fecha)
+                .ThenBy(t => t.Hora)
+                .ToList();
+
+            gvDetalle.DataSource = detalle;
+            gvDetalle.DataBind();
+
+            lblResumenDetalle.Text = "Mostrando " + detalle.Count + " de " + detalle.Count + " registros";
+        }
+    }
+}
