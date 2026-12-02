@@ -49,8 +49,42 @@ namespace Vistas
 
         protected void btnGuardar_Click(object sender, EventArgs e)
         {
+            pnlAvisoOk.Visible= false;
+            pnlAvisoError.Visible= false;
+
             if (!Page.IsValid) return;
 
+            Persona persona = new Persona
+            {
+                DNI = txtDni.Text.Trim(),
+                Nombre = txtNombre.Text.Trim(),
+                Apellido = txtApellido.Text.Trim(),
+                Sexo = Convert.ToChar(ddlSexo.SelectedValue),
+                Nacionalidad = ddlNacionalidad.SelectedValue,
+                FechaNacimiento = Convert.ToDateTime(txtFechaNacimiento.Text),
+                Direccion = txtDireccion.Text.Trim(),
+                IdLocalidad = Convert.ToInt32(ddlLocalidad.SelectedValue),
+                Email = txtEmail.Text.Trim(),
+                Telefono = txtTelefono.Text.Trim()
+            };
+                        
+            try
+            {
+                PacienteNegocio negocio = new PacienteNegocio();
+                negocio.Modificar(persona);
+
+                pnlAvisoOk.Visible = true;
+            }
+            catch (ArgumentException ex)
+            {
+                lblAvisoError.Text = ex.Message;
+                pnlAvisoError.Visible = true;
+            }
+            catch (Exception)
+            {
+                lblAvisoError.Text = "No se pudo modificar el paciente.";
+                pnlAvisoError.Visible= true;
+            }
         }
 
         private void CargarPaciente(string dni)

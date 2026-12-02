@@ -177,5 +177,38 @@ namespace Datos
                 sqlPaciente,
                 idPersona => new[] { new SqlParameter("@idPersona", idPersona) });
         }
+                
+        public int Modificar(Persona persona)
+        {
+            const string sql = @"UPDATE per
+                                SET per.Nombre          = @nombre,
+                                    per.Apellido        = @apellido,
+                                    per.Sexo            = @sexo,
+                                    per.Nacionalidad    = @nacionalidad,
+                                    per.FechaNacimiento = @fechaNacimiento,
+                                    per.Direccion       = @direccion,
+                                    per.IdLocalidad     = @idLocalidad,
+                                    per.Email           = @email,
+                                    per.Telefono        = @telefono
+                                FROM Personas per
+                                     INNER JOIN Pacientes pac ON pac.IdPersona = per.IdPersona
+                                WHERE per.DNI = @dni AND pac.EstadoRegistro = 1;";
+
+            SqlParameter[] parametrosPersona =
+            {
+                new SqlParameter("@dni", persona.DNI.Trim()),
+                new SqlParameter("@nombre", persona.Nombre.Trim()),
+                new SqlParameter("@apellido", persona.Apellido.Trim()),
+                new SqlParameter("@sexo", persona.Sexo.ToString()),
+                new SqlParameter("@nacionalidad", persona.Nacionalidad.Trim()),
+                new SqlParameter("@fechaNacimiento", persona.FechaNacimiento),
+                new SqlParameter("@direccion", persona.Direccion.Trim()),
+                new SqlParameter("@idLocalidad", persona.IdLocalidad),
+                new SqlParameter("@email", persona.Email.Trim()),
+                new SqlParameter("@telefono", persona.Telefono.Trim())
+            };
+            
+            return AccesoDatos.Ejecutar(sql, parametrosPersona);
+        }
     }
 }

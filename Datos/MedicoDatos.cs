@@ -92,7 +92,7 @@ namespace Datos
                 sql,
                 new SqlParameter("@legajo", SqlDbType.VarChar, 10) { Value = legajo.Trim() });
         }
-        public void Alta(Persona persona, Medico medico, Usuarios usuario, List<int> dias, TimeSpan horaDesde, TimeSpan horaHasta)
+        public void Alta(Persona persona, Medico medico, Usuarios usuario, List<int> dias, TimeSpan horaDesde, TimeSpan horaHasta, TimeSpan? horaDesdeTarde = null, TimeSpan? horaHastaTarde = null)
         {
             using (SqlConnection cn = new Vistas.Datos.ConexionBD().ObtenerConexion())
             {
@@ -163,7 +163,214 @@ namespace Datos
                                 cmd.ExecuteNonQuery();
                             }
                         }
+                        if (horaDesdeTarde.HasValue && horaHastaTarde.HasValue)
+                        {
+                            using (SqlCommand cmd = new SqlCommand(sqlHorario, cn, tx))
+                            {
+                                cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
+                                cmd.Parameters.Add("@IdDia", SqlDbType.TinyInt).Value = idDia;
+                                cmd.Parameters.Add("@HoraDesde", SqlDbType.Time).Value = horaDesdeTarde.Value;
+                                cmd.Parameters.Add("@HoraHasta", SqlDbType.Time).Value = horaHastaTarde.Value;
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
 
+                        tx.Commit();
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+        public MedicoEdicion ObtenerPorLegajo(string legajo)
+        {
+            const string sql = @"
+                SELECT  m.Legajo,
+                        m.IdPersona,
+                        m.IdEspecialidad,
+                        per.DNI,
+                        per.Nombre,
+                        per.Apellido,
+                        per.Sexo,
+                        per.Nacionalidad,
+                        per.FechaNacimiento,
+                        per.Direccion,
+                        per.IdLocalidad,
+                        loc.IdProvincia,
+                        per.Email,
+                        per.Telefono,
+                        u.IdUsuario,
+                        u.NombreUsuario
+                FROM    Medicos m
+                        INNER JOIN Personas per    ON per.IdPersona = m.IdPersona
+                        INNER JOIN Localidades loc ON loc.IdLocalidad = per.IdLocalidad
+                        LEFT JOIN Usuarios u       ON u.IdPersona = per.IdPersona AND u.EstadoRegistro = 1
+                WHERE   m.Legajo = @Legajo
+                        AND m.EstadoRegistro = 1;";
+            List<MedicoEdicion> lista = AccesoDatos.Listar(sql, dr => new MedicoEdicion
+            {
+                Legajo = dr["Legajo"].ToString(),
+                IdPersona = Convert.ToInt32(dr["IdPersona"]),
+                IdEspecialidad = Convert.ToInt32(dr["IdEspecialidad"]),
+                DNI = dr["DNI"].ToString(),
+                Nombre = dr["Nombre"].ToString(),
+                Apellido = dr["Apellido"].ToString(),
+                Sexo = Convert.ToChar(dr["Sexo"]),
+                Nacionalidad = dr["Nacionalidad"].ToString(),
+                FechaNacimiento = Convert.ToDateTime(dr["FechaNacimiento"]),
+                Direccion = dr["Direccion"].ToString(),
+                IdLocalidad = Convert.ToInt32(dr["IdLocalidad"]),
+                IdProvincia = Convert.ToInt32(dr["IdProvincia"]),
+                Email = dr["Email"].ToString(),
+                Telefono = dr["Telefono"].ToString(),
+                IdUsuario = dr["IdUsuario"] == DBNull.Value ? 0 : Convert.ToInt32(dr["IdUsuario"]),
+                NombreUsuario = dr["NombreUsuario"] == DBNull.Value ? string.Empty : dr["NombreUsuario"].ToString()
+            }, new SqlParameter("@Legajo", SqlDbType.VarChar, 10) { Value = legajo.Trim() });
+
+            return lista.Count > 0 ? lista[0] : null;
+        }
+       public List<MedicoHorarioItem> ObtenerHorariosPorLegajo(string legajo)
+        {
+            const string sql = @"
+                SELECT  IdDia,
+                        HoraDesde,
+                        HoraHasta
+                FROM    MedicosHorarios
+                WHERE   Legajo = @Legajo
+                ORDER BY IdDia, HoraDesde;";
+
+            return AccesoDatos.Listar(sql, dr => new MedicoHorarioItem
+            {
+                IdDia = Convert.ToInt32(dr["IdDia"]),
+                HoraDesde = (TimeSpan)dr["HoraDesde"],
+                HoraHasta = (TimeSpan)dr["HoraHasta"]
+            }, new SqlParameter("@Legajo", SqlDbType.VarChar, 10) { Value = legajo.Trim() });
+        }
+       public void Modificar(
+            Persona persona,
+            Medico medico,
+            Usuarios usuario,
+            bool actualizarClave,
+            List<int> dias,
+            TimeSpan horaDesde,
+            TimeSpan horaHasta,
+            TimeSpan? horaDesdeTarde,
+            TimeSpan? horaHastaTarde)
+        {
+            using (SqlConnection cn = new Vistas.Datos.ConexionBD().ObtenerConexion())
+            {
+                cn.Open();
+
+                using (SqlTransaction tx = cn.BeginTransaction())
+                {
+                    try
+                    {
+                        const string sqlPersona = @"
+                            UPDATE Personas
+                            SET    DNI = @DNI,
+                                   Nombre = @Nombre,
+                                   Apellido = @Apellido,
+                                   Sexo = @Sexo,
+                                   Nacionalidad = @Nacionalidad,
+                                   FechaNacimiento = @FechaNacimiento,
+                                   Direccion = @Direccion,
+                                   IdLocalidad = @IdLocalidad,
+                                   Email = @Email,
+                                   Telefono = @Telefono
+                            WHERE  IdPersona = @IdPersona;";
+                        using (SqlCommand cmd = new SqlCommand(sqlPersona, cn, tx))
+                        {
+                            cmd.Parameters.Add("@DNI", SqlDbType.VarChar, 10).Value = persona.DNI;
+                            cmd.Parameters.Add("@Nombre", SqlDbType.VarChar, 50).Value = persona.Nombre;
+                            cmd.Parameters.Add("@Apellido", SqlDbType.VarChar, 50).Value = persona.Apellido;
+                            cmd.Parameters.Add("@Sexo", SqlDbType.Char, 1).Value = persona.Sexo;
+                            cmd.Parameters.Add("@Nacionalidad", SqlDbType.VarChar, 50).Value = persona.Nacionalidad;
+                            cmd.Parameters.Add("@FechaNacimiento", SqlDbType.Date).Value = persona.FechaNacimiento;
+                            cmd.Parameters.Add("@Direccion", SqlDbType.VarChar, 120).Value = persona.Direccion;
+                            cmd.Parameters.Add("@IdLocalidad", SqlDbType.Int).Value = persona.IdLocalidad;
+                            cmd.Parameters.Add("@Email", SqlDbType.VarChar, 120).Value = persona.Email;
+                            cmd.Parameters.Add("@Telefono", SqlDbType.VarChar, 30).Value = persona.Telefono;
+                            cmd.Parameters.Add("@IdPersona", SqlDbType.Int).Value = persona.IdPersona;
+                            cmd.ExecuteNonQuery();
+                        }
+                        const string sqlMedico = @"
+                            UPDATE Medicos
+                            SET    IdEspecialidad = @IdEspecialidad
+                            WHERE  Legajo = @Legajo;";
+
+                        using (SqlCommand cmd = new SqlCommand(sqlMedico, cn, tx))
+                        {
+                            cmd.Parameters.Add("@IdEspecialidad", SqlDbType.Int).Value = medico.IdEspecialidad;
+                            cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
+                            cmd.ExecuteNonQuery();
+                        }
+                        if (!string.IsNullOrWhiteSpace(usuario.NombreUsuario))
+                        {
+                            if (actualizarClave && !string.IsNullOrWhiteSpace(usuario.Clave))
+                            {
+                                const string sqlUsuarioClave = @"
+                                    UPDATE Usuarios
+                                    SET    NombreUsuario = @NombreUsuario,
+                                           Clave = CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', @Clave), 2)
+                                    WHERE  IdPersona = @IdPersona AND EstadoRegistro = 1;";
+
+                                using (SqlCommand cmd = new SqlCommand(sqlUsuarioClave, cn, tx))
+                                {
+                                    cmd.Parameters.Add("@NombreUsuario", SqlDbType.VarChar, 50).Value = usuario.NombreUsuario;
+                                    cmd.Parameters.Add("@Clave", SqlDbType.NVarChar, 100).Value = usuario.Clave;
+                                    cmd.Parameters.Add("@IdPersona", SqlDbType.Int).Value = persona.IdPersona;
+                                    cmd.ExecuteNonQuery();
+                                }
+                            }
+                            else
+                            {
+                                const string sqlUsuarioSinClave = @"
+                                    UPDATE Usuarios
+                                    SET    NombreUsuario = @NombreUsuario
+                                    WHERE  IdPersona = @IdPersona AND EstadoRegistro = 1;";
+                                using (SqlCommand cmd = new SqlCommand(sqlUsuarioSinClave, cn, tx))
+                                {
+                                    cmd.Parameters.Add("@NombreUsuario", SqlDbType.VarChar, 50).Value = usuario.NombreUsuario;
+                                    cmd.Parameters.Add("@IdPersona", SqlDbType.Int).Value = persona.IdPersona;
+                                    cmd.ExecuteNonQuery();
+                                }
+                            }
+                        }
+                        const string sqlBorrarHorarios = "DELETE FROM MedicosHorarios WHERE Legajo = @Legajo;";
+                        using (SqlCommand cmd = new SqlCommand(sqlBorrarHorarios, cn, tx))
+                        {
+                            cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
+                            cmd.ExecuteNonQuery();
+                        }
+                        const string sqlInsertHorario = @"
+                            INSERT INTO MedicosHorarios (Legajo, IdDia, HoraDesde, HoraHasta)
+                            VALUES (@Legajo, @IdDia, @HoraDesde, @HoraHasta);";
+
+                        foreach (int idDia in dias)
+                        {
+                            using (SqlCommand cmd = new SqlCommand(sqlInsertHorario, cn, tx))
+                            {
+                                cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
+                                cmd.Parameters.Add("@IdDia", SqlDbType.TinyInt).Value = idDia;
+                                cmd.Parameters.Add("@HoraDesde", SqlDbType.Time).Value = horaDesde;
+                                cmd.Parameters.Add("@HoraHasta", SqlDbType.Time).Value = horaHasta;
+                                cmd.ExecuteNonQuery();
+                            }
+                            if (horaDesdeTarde.HasValue && horaHastaTarde.HasValue)
+                            {
+                                using (SqlCommand cmd = new SqlCommand(sqlInsertHorario, cn, tx))
+                                {
+                                    cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
+                                    cmd.Parameters.Add("@IdDia", SqlDbType.TinyInt).Value = idDia;
+                                    cmd.Parameters.Add("@HoraDesde", SqlDbType.Time).Value = horaDesdeTarde.Value;
+                                    cmd.Parameters.Add("@HoraHasta", SqlDbType.Time).Value = horaHastaTarde.Value;
+                                    cmd.ExecuteNonQuery();
+                                }
+                            }
+                        }
                         tx.Commit();
                     }
                     catch

@@ -82,6 +82,16 @@ namespace Negocio
             return dao.Alta(persona);
         }
 
+        public void Modificar(Persona persona)
+        {
+            ValidarPersona(persona);
+
+            if (dao.Modificar(persona) == 0)
+            {
+                throw new ArgumentException("No se encontró el paciente a modificar.", nameof(persona));
+            }
+        }
+
         private void ValidarPersona(Persona persona)
         {
             if (persona == null)
