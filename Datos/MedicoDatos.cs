@@ -162,16 +162,17 @@ namespace Datos
                                 cmd.Parameters.Add("@HoraHasta", SqlDbType.Time).Value = horaHasta;
                                 cmd.ExecuteNonQuery();
                             }
-                        }
-                        if (horaDesdeTarde.HasValue && horaHastaTarde.HasValue)
-                        {
-                            using (SqlCommand cmd = new SqlCommand(sqlHorario, cn, tx))
+
+                            if (horaDesdeTarde.HasValue && horaHastaTarde.HasValue)
                             {
-                                cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
-                                cmd.Parameters.Add("@IdDia", SqlDbType.TinyInt).Value = idDia;
-                                cmd.Parameters.Add("@HoraDesde", SqlDbType.Time).Value = horaDesdeTarde.Value;
-                                cmd.Parameters.Add("@HoraHasta", SqlDbType.Time).Value = horaHastaTarde.Value;
-                                cmd.ExecuteNonQuery();
+                                using (SqlCommand cmd = new SqlCommand(sqlHorario, cn, tx))
+                                {
+                                    cmd.Parameters.Add("@Legajo", SqlDbType.VarChar, 10).Value = medico.Legajo;
+                                    cmd.Parameters.Add("@IdDia", SqlDbType.TinyInt).Value = idDia;
+                                    cmd.Parameters.Add("@HoraDesde", SqlDbType.Time).Value = horaDesdeTarde.Value;
+                                    cmd.Parameters.Add("@HoraHasta", SqlDbType.Time).Value = horaHastaTarde.Value;
+                                    cmd.ExecuteNonQuery();
+                                }
                             }
                         }
 

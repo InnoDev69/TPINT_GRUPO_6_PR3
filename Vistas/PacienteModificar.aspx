@@ -29,7 +29,7 @@
         </div>
     </asp:Panel>
 
-    <div class="tarjeta">
+    <div runat="server" class="tarjeta" id="tarjeta">
         <div class="tarjeta-cab">
             <h2>Modificar paciente</h2>
             <span class="nota">Los campos con * son obligatorios</span>

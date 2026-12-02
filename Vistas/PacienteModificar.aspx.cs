@@ -15,12 +15,36 @@ namespace Vistas
         {
             if (!IsPostBack)
             {
-                string dni = Request.QueryString["dni"];
-                
                 CargarProvincias();
+
+                string dni = Request.QueryString["dni"];
+
+                if (string.IsNullOrWhiteSpace(dni))
+                {
+                    MostrarError("No se recibió el DNI del paciente.");
+                    btnGuardar.Enabled = false;
+                    tarjeta.Visible = false;
+                    return;
+                }
+
+                dni = dni.Trim();
+
+                long dniNumerico;
+                if (!long.TryParse(dni, out dniNumerico)
+                    || dniNumerico <= 0
+                    || dni.Length < 7
+                    || dni.Length > 8)
+                {
+                    MostrarError("El DNI recibido no es válido.");
+                    btnGuardar.Enabled = false;
+                    tarjeta.Visible = false;
+                    return;
+                }
+                
                 CargarPaciente(dni);
             }
         }
+
         private void CargarProvincias()
         {
             ProvinciaNegocio negocio = new ProvinciaNegocio();
@@ -49,14 +73,36 @@ namespace Vistas
 
         protected void btnGuardar_Click(object sender, EventArgs e)
         {
-            pnlAvisoOk.Visible= false;
-            pnlAvisoError.Visible= false;
+            pnlAvisoOk.Visible = false;
+            pnlAvisoError.Visible = false;
 
-            if (!Page.IsValid) return;
+            if (!Page.IsValid)
+            {
+                return;
+            }
+
+            string dni = txtDni.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(dni))
+            {
+                MostrarError("El DNI del paciente es obligatorio.");
+                return;
+            }
+
+            long dniNumerico;
+
+            if (!long.TryParse(dni, out dniNumerico)
+                || dniNumerico <= 0
+                || dni.Length < 7
+                || dni.Length > 8)
+            {
+                MostrarError("El DNI no es válido.");
+                return;
+            }
 
             Persona persona = new Persona
             {
-                DNI = txtDni.Text.Trim(),
+                DNI = dni,
                 Nombre = txtNombre.Text.Trim(),
                 Apellido = txtApellido.Text.Trim(),
                 Sexo = Convert.ToChar(ddlSexo.SelectedValue),
@@ -67,7 +113,7 @@ namespace Vistas
                 Email = txtEmail.Text.Trim(),
                 Telefono = txtTelefono.Text.Trim()
             };
-                        
+
             try
             {
                 PacienteNegocio negocio = new PacienteNegocio();
@@ -77,40 +123,57 @@ namespace Vistas
             }
             catch (ArgumentException ex)
             {
-                lblAvisoError.Text = ex.Message;
-                pnlAvisoError.Visible = true;
+                MostrarError(ex.Message);
             }
             catch (Exception)
             {
-                lblAvisoError.Text = "No se pudo modificar el paciente.";
-                pnlAvisoError.Visible= true;
+                MostrarError("No se pudo modificar el paciente.");
             }
         }
 
         private void CargarPaciente(string dni)
-        {           
+        {
             PacienteNegocio pacienteNegocio = new PacienteNegocio();
-            Persona p = pacienteNegocio.ObtenerPorDni(dni);
+            Persona paciente = pacienteNegocio.ObtenerPorDni(dni);
+
+            if (paciente == null)
+            {
+                MostrarError("No se encontró un paciente activo con el DNI indicado.");
+                btnGuardar.Enabled = false;
+                return;
+            }
 
             LocalidadNegocio localidadNegocio = new LocalidadNegocio();
-            Localidad localidad = localidadNegocio.ObtenerPorId(p.IdLocalidad);
-           
-            ddlProvincia.SelectedValue = localidad.IdProvincia.ToString();
-            CargarLocalidades(localidad.IdProvincia);
-            ddlLocalidad.SelectedValue = p.IdLocalidad.ToString();            
-                                
-            txtDni.Text = p.DNI;
-            txtNombre.Text = p.Nombre;
-            txtApellido.Text = p.Apellido;
-            ddlSexo.SelectedValue = p.Sexo.ToString();
-            ddlNacionalidad.SelectedValue = p.Nacionalidad;
-            txtFechaNacimiento.Text = p.FechaNacimiento.ToString("yyyy-MM-dd");
-            txtDireccion.Text = p.Direccion;
-            txtTelefono.Text = p.Telefono;
-            txtEmail.Text = p.Email;
-            
-        }
+            Localidad localidad = localidadNegocio.ObtenerPorId(paciente.IdLocalidad);
 
-        
+            if (localidad == null)
+            {
+                MostrarError("No se encontró la localidad asociada al paciente.");
+                btnGuardar.Enabled = false;
+                return;
+            }
+
+            ddlProvincia.SelectedValue = localidad.IdProvincia.ToString();
+
+            CargarLocalidades(localidad.IdProvincia);
+
+            ddlLocalidad.SelectedValue = paciente.IdLocalidad.ToString();
+
+            txtDni.Text = paciente.DNI;
+            txtNombre.Text = paciente.Nombre;
+            txtApellido.Text = paciente.Apellido;
+            ddlSexo.SelectedValue = paciente.Sexo.ToString();
+            ddlNacionalidad.SelectedValue = paciente.Nacionalidad;
+            txtFechaNacimiento.Text = paciente.FechaNacimiento.ToString("yyyy-MM-dd");
+            txtDireccion.Text = paciente.Direccion;
+            txtTelefono.Text = paciente.Telefono;
+            txtEmail.Text = paciente.Email;
+        }
+        private void MostrarError(string mensaje)
+        {
+            pnlAvisoOk.Visible = false;
+            pnlAvisoError.Visible = true;
+            lblAvisoError.Text = mensaje;
+        }
     }
 }

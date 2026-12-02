@@ -99,6 +99,9 @@ namespace Datos
 
         public Persona ObtenerPorDni(string dni)
         {
+            if (string.IsNullOrWhiteSpace(dni))
+                return null;
+
             const string sql = @"SELECT per.IdPersona,
                                         per.DNI,
                                         per.Nombre,

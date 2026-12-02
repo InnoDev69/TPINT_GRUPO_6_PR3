@@ -165,6 +165,32 @@ namespace Vistas
             pnlInfoMedico.Visible = true;
         }
 
+        protected void ClearForm()
+        {
+            ddlEspecialidad.SelectedIndex = 0;
+
+            ddlMedico.Items.Clear();
+            ddlMedico.Items.Add(
+                new ListItem("Seleccione una especialidad primero", "")
+            );
+
+            ddlPaciente.SelectedIndex = 0;
+
+            txtFecha.Text = string.Empty;
+
+            ddlHorario.Items.Clear();
+            ddlHorario.Items.Add(
+                new ListItem("Elija médico y fecha primero", "")
+            );
+
+            pnlInfoMedico.Visible = false;
+            lblInfoMedico.Text = string.Empty;
+            lblDiaAgenda.Text = string.Empty;
+
+            rptAgenda.DataSource = null;
+            rptAgenda.DataBind();
+        }
+
         protected void btnGuardar_Click(object sender, EventArgs e)
         {
             pnlAvisoOk.Visible = false;
@@ -192,6 +218,7 @@ namespace Vistas
                 negocio.Alta(turno);
 
                 pnlAvisoOk.Visible = true;
+                ClearForm();
             }
             catch (ArgumentException ex)
             {
