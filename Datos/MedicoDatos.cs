@@ -162,7 +162,6 @@ namespace Datos
                                 cmd.Parameters.Add("@HoraHasta", SqlDbType.Time).Value = horaHasta;
                                 cmd.ExecuteNonQuery();
                             }
-
                             if (horaDesdeTarde.HasValue && horaHastaTarde.HasValue)
                             {
                                 using (SqlCommand cmd = new SqlCommand(sqlHorario, cn, tx))
@@ -175,6 +174,7 @@ namespace Datos
                                 }
                             }
                         }
+                        
 
                         tx.Commit();
                     }

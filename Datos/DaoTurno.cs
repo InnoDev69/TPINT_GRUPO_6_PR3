@@ -326,5 +326,24 @@ namespace Datos
 
             return filas;
         }
+
+        public int RegistrarAsistencia(int idTurno, string legajo, int idEstadoTurno, string observacion)
+        {
+            const string consulta = @"UPDATE Turnos
+                                 SET IdEstadoTurno = @IdEstadoTurno,
+                                    Observacion = @Observacion
+                                 WHERE IdTurno = @IdTurno
+                                   AND Legajo = @Legajo
+                                   AND EstadoRegistro = 1;";
+
+            return AccesoDatos.Ejecutar(consulta,
+                new SqlParameter("@IdEstadoTurno", SqlDbType.Int) { Value = idEstadoTurno },
+                new SqlParameter("@Observacion", SqlDbType.VarChar, 300)
+                {
+                    Value = string.IsNullOrWhiteSpace(observacion) ? (object)DBNull.Value : observacion.Trim()
+                },
+                new SqlParameter("@IdTurno", SqlDbType.Int) { Value = idTurno },
+                new SqlParameter("@Legajo", SqlDbType.VarChar, 10) { Value = legajo.Trim() });
+        }
     }
 }

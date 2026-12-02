@@ -145,5 +145,27 @@ namespace Negocio
 
             return dao.ObtenerInformePorEspecialidad(fechaDesde, fechaHasta, idEspecialidad);
         }
+
+        public bool RegistrarAsistencia(int idTurno, string legajo, int idEstadoTurno, string observacion)
+        {
+            if (idTurno <= 0 || !EsLegajoValido(legajo))
+            {
+                return false;
+            }
+
+            if (idEstadoTurno != 2 && idEstadoTurno != 3)
+            {
+                throw new ArgumentException("El estado del turno debe ser Presente (2) o Ausente (3).");
+            }
+
+            if (idEstadoTurno == 2 && string.IsNullOrWhiteSpace(observacion))
+            {
+                throw new ArgumentException("Debe ingresar una observación de consulta para los turnos presentes.");
+            }
+
+            string obsFinal = idEstadoTurno == 2 ? observacion.Trim() : null;
+
+            return dao.RegistrarAsistencia(idTurno, legajo, idEstadoTurno, obsFinal) > 0;
+        }
     }
 }
