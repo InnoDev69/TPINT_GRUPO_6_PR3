@@ -382,5 +382,30 @@ namespace Datos
                 }
             }
         }
+        public bool ExisteDni(string dni, int idPersonaExcluir)
+        {
+            const string sql = "SELECT COUNT(*) FROM Personas WHERE DNI = @dni AND IdPersona <> @idPersona;";
+
+            return Convert.ToInt32(AccesoDatos.Escalar(sql,
+                new SqlParameter("@dni", SqlDbType.VarChar, 10) { Value = dni.Trim() },
+                new SqlParameter("@idPersona", SqlDbType.Int) { Value = idPersonaExcluir })) > 0;
+        }
+
+        public bool ExisteLegajo(string legajo)
+        {
+            const string sql = "SELECT COUNT(*) FROM Medicos WHERE Legajo = @legajo;";
+
+            return Convert.ToInt32(AccesoDatos.Escalar(sql,
+                new SqlParameter("@legajo", SqlDbType.VarChar, 10) { Value = legajo.Trim() })) > 0;
+        }
+
+        public bool ExisteNombreUsuario(string nombreUsuario, int idPersonaExcluir)
+        {
+            const string sql = "SELECT COUNT(*) FROM Usuarios WHERE NombreUsuario = @usuario AND IdPersona <> @idPersona;";
+
+            return Convert.ToInt32(AccesoDatos.Escalar(sql,
+                new SqlParameter("@usuario", SqlDbType.VarChar, 50) { Value = nombreUsuario.Trim() },
+                new SqlParameter("@idPersona", SqlDbType.Int) { Value = idPersonaExcluir })) > 0;
+        }
     }
 }
