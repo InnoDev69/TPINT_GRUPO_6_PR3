@@ -27,6 +27,18 @@ namespace Vistas
 
         protected void btnFiltrar_Click(object sender, EventArgs e)
         {
+            pnlAviso.Visible = false;
+
+            if (DateTime.TryParse(txtDesde.Text, out DateTime fechaDesde)
+                && DateTime.TryParse(txtHasta.Text, out DateTime fechaHasta)
+                && fechaDesde.Date > fechaHasta.Date)
+            {
+                pnlAviso.CssClass = "aviso aviso-error";
+                lblAviso.Text = "La fecha 'Desde' no puede ser posterior a la fecha 'Hasta'.";
+                pnlAviso.Visible = true;
+                return;
+            }
+
             gvTurnos.PageIndex = 0;
             CargarGrilla();
         }
@@ -137,10 +149,17 @@ namespace Vistas
             }
         }
 
-        protected void btnCancelarBaja_Click(object sender, EventArgs e)
+        private void CerrarModalBaja()
         {
             hfIdTurnoBaja.Value = string.Empty;
+            lblPacienteBaja.Text = string.Empty;
+            lblFechaHoraBaja.Text = string.Empty;
             pnlConfirmarBaja.Visible = false;
+        }
+
+        protected void btnCancelarBaja_Click(object sender, EventArgs e)
+        {
+            CerrarModalBaja();
         }
 
         protected void btnConfirmarBaja_Click(object sender, EventArgs e)
