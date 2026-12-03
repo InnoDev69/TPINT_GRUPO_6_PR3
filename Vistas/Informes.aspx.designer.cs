@@ -1,7 +1,9 @@
-namespace Vistas
+﻿namespace Vistas
 {
     public partial class Informes
     {
+        protected global::System.Web.UI.WebControls.Panel pnlAviso;
+        protected global::System.Web.UI.WebControls.Label lblAviso;
         protected global::System.Web.UI.WebControls.Label lblFechaDesde;
         protected global::System.Web.UI.WebControls.TextBox txtDesde;
         protected global::System.Web.UI.WebControls.Label lblFechaHasta;

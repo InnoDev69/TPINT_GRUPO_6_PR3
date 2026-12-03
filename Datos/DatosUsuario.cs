@@ -20,7 +20,10 @@ namespace Datos
                                 WHERE u.NombreUsuario = @nombreUsuario 
                                 AND u.Clave = @clave
                                 AND u.EstadoRegistro = 1
-                                AND p.EstadoRegistro = 1";
+                                AND p.EstadoRegistro = 1
+                                AND (u.IdRol <> 2 OR EXISTS (SELECT 1 FROM Medicos m
+                                                             WHERE m.IdPersona = u.IdPersona
+                                                               AND m.EstadoRegistro = 1))";
 
             List<Usuarios> lista = AccesoDatos.Listar<Usuarios>(consulta, dr => new Usuarios
             {

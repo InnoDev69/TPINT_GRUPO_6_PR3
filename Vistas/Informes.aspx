@@ -11,6 +11,13 @@
         </div>
     </div>
 
+    <asp:Panel ID="pnlAviso" runat="server" CssClass="aviso aviso-error" Visible="false" role="alert">
+        <span aria-hidden="true">!</span>
+        <div>
+            <asp:Label ID="lblAviso" runat="server" />
+        </div>
+    </asp:Panel>
+
     <div class="tarjeta">
         <div class="tarjeta-cab">
             <h2>Informe de asistencia</h2>

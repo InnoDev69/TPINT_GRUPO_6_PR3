@@ -45,7 +45,7 @@ namespace Vistas
             Session["Rol"] = usuarioValidado.Rol;
             Session["IdPersona"] = usuarioValidado.IdPersona;
 
-            Response.Redirect("~/Default.aspx", false);
+            Response.Redirect(Seguridad.PaginaInicio(usuarioValidado.Rol), false);
             Context.ApplicationInstance.CompleteRequest();
         }
     }

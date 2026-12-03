@@ -84,13 +84,54 @@ namespace Datos
             }, parametros.ToArray());
         }
 
+        // Baja logica del medico + baja logica de su usuario, en una sola transaccion:
+        // si solo se desactivara el medico, el usuario seguiria pudiendo loguearse.
+        // Devuelve la cantidad de medicos dados de baja (0 si no existia o ya estaba de baja).
         public int DarDeBaja(string legajo)
         {
-            const string sql = "UPDATE Medicos SET EstadoRegistro = 0 WHERE Legajo = @legajo AND EstadoRegistro = 1;";
+            const string sqlUsuario = @"
+                UPDATE u
+                SET    u.EstadoRegistro = 0
+                FROM   Usuarios u
+                       INNER JOIN Medicos m ON m.IdPersona = u.IdPersona
+                WHERE  m.Legajo = @legajo
+                       AND m.EstadoRegistro = 1
+                       AND u.EstadoRegistro = 1;";
 
-            return AccesoDatos.Ejecutar(
-                sql,
-                new SqlParameter("@legajo", SqlDbType.VarChar, 10) { Value = legajo.Trim() });
+            const string sqlMedico = "UPDATE Medicos SET EstadoRegistro = 0 WHERE Legajo = @legajo AND EstadoRegistro = 1;";
+
+            using (SqlConnection cn = new Vistas.Datos.ConexionBD().ObtenerConexion())
+            {
+                cn.Open();
+
+                using (SqlTransaction tx = cn.BeginTransaction())
+                {
+                    try
+                    {
+                        // Primero el usuario: el JOIN necesita que el medico todavia este activo.
+                        using (SqlCommand cmd = new SqlCommand(sqlUsuario, cn, tx))
+                        {
+                            cmd.Parameters.Add("@legajo", SqlDbType.VarChar, 10).Value = legajo.Trim();
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        int medicos;
+                        using (SqlCommand cmd = new SqlCommand(sqlMedico, cn, tx))
+                        {
+                            cmd.Parameters.Add("@legajo", SqlDbType.VarChar, 10).Value = legajo.Trim();
+                            medicos = cmd.ExecuteNonQuery();
+                        }
+
+                        tx.Commit();
+                        return medicos;
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
         }
         public void Alta(Persona persona, Medico medico, Usuarios usuario, List<int> dias, TimeSpan horaDesde, TimeSpan horaHasta, TimeSpan? horaDesdeTarde = null, TimeSpan? horaHastaTarde = null)
         {
@@ -233,7 +274,21 @@ namespace Datos
 
             return lista.Count > 0 ? lista[0] : null;
         }
-       public List<MedicoHorarioItem> ObtenerHorariosPorLegajo(string legajo)
+        public string ObtenerLegajoPorIdPersona(int idPersona)
+        {
+            const string sql = @"
+        SELECT TOP 1 Legajo
+        FROM   Medicos
+        WHERE  IdPersona = @IdPersona
+               AND EstadoRegistro = 1;";
+            object resultado = AccesoDatos.Escalar(sql,
+                new SqlParameter("@IdPersona", SqlDbType.Int) { Value = idPersona });
+
+            return resultado == null || resultado == DBNull.Value
+                ? string.Empty
+                : resultado.ToString();
+        }
+        public List<MedicoHorarioItem> ObtenerHorariosPorLegajo(string legajo)
         {
             const string sql = @"
                 SELECT  IdDia,

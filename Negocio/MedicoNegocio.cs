@@ -36,7 +36,10 @@ namespace Negocio
                 throw new ArgumentException("El legajo no puede estar vacío.", nameof(legajo));
             }
 
-            dao.DarDeBaja(legajo);
+            if (dao.DarDeBaja(legajo) == 0)
+            {
+                throw new ArgumentException("No se encontró un médico activo con ese legajo.", nameof(legajo));
+            }
         }
 
         public MedicoEdicion ObtenerPorLegajo(string legajo)
@@ -48,7 +51,15 @@ namespace Negocio
 
             return dao.ObtenerPorLegajo(legajo);
         }
+        public string ObtenerLegajoPorIdPersona(int idPersona)
+        {
+            if (idPersona <= 0)
+            {
+                return string.Empty;
+            }
 
+            return dao.ObtenerLegajoPorIdPersona(idPersona);
+        }
         public List<MedicoHorarioItem> ObtenerHorarios(string legajo)
         {
             if (string.IsNullOrWhiteSpace(legajo))

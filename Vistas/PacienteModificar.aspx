@@ -142,8 +142,8 @@
                         ErrorMessage="Ingrese el teléfono." />
                     <asp:RegularExpressionValidator ID="revTelefono" runat="server" ControlToValidate="txtTelefono"
                         ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
-                        ValidationExpression="^\d{8,15}$"
-                        ErrorMessage="El teléfono solo puede contener números." />
+                        ValidationExpression="^[0-9+()\-\s]{6,30}$"
+                        ErrorMessage="Ingrese un teléfono válido (números, espacios, guiones, + y paréntesis)." />
                 </div>
                 <div class="campo">
                     <asp:Label ID="lblEmail" runat="server" AssociatedControlID="txtEmail">Correo electrónico <span class="req">*</span></asp:Label>

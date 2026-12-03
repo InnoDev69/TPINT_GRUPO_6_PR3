@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -62,16 +62,41 @@ namespace Vistas
 
             int.TryParse(ddlEspecialidad.SelectedValue, out int idEspecialidad);
 
-            lblRangoAsistencia.Text = desde.ToString("dd/MM/yyyy") + " al " + hasta.ToString("dd/MM/yyyy");
+            pnlAviso.Visible = false;
 
-            TurnoNegocio negocio = new TurnoNegocio();
+            if (desde.Date > hasta.Date)
+            {
+                MostrarAviso("La fecha 'Desde' no puede ser posterior a la fecha 'Hasta'.");
+                return;
+            }
 
-            PintarAsistencia(negocio.ObtenerInformeAsistencia(desde, hasta, idEspecialidad));
+            try
+            {
+                lblRangoAsistencia.Text = desde.ToString("dd/MM/yyyy") + " al " + hasta.ToString("dd/MM/yyyy");
 
-            gvEspecialidad.DataSource = negocio.ObtenerInformePorEspecialidad(desde, hasta, idEspecialidad);
-            gvEspecialidad.DataBind();
+                TurnoNegocio negocio = new TurnoNegocio();
 
-            CargarDetalle(negocio, desde, hasta, idEspecialidad);
+                PintarAsistencia(negocio.ObtenerInformeAsistencia(desde, hasta, idEspecialidad));
+
+                gvEspecialidad.DataSource = negocio.ObtenerInformePorEspecialidad(desde, hasta, idEspecialidad);
+                gvEspecialidad.DataBind();
+
+                CargarDetalle(negocio, desde, hasta, idEspecialidad);
+            }
+            catch (ArgumentException ex)
+            {
+                MostrarAviso(ex.Message);
+            }
+            catch (Exception)
+            {
+                MostrarAviso("No se pudo generar el informe. Intente nuevamente.");
+            }
+        }
+
+        private void MostrarAviso(string mensaje)
+        {
+            lblAviso.Text = mensaje;
+            pnlAviso.Visible = true;
         }
 
         private void PintarAsistencia(InformeAsistencia informe)

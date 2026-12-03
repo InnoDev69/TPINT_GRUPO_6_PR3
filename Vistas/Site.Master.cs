@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Web;
 using System.Web.UI;
 
 namespace Vistas
@@ -10,6 +11,23 @@ namespace Vistas
         protected string RolUsuario = string.Empty;
         protected string Iniciales = "SR";
         protected bool EsMedico;
+
+        // Page_Init del Master corre ANTES del Load y de cualquier evento de la pagina
+        // (clic de boton, baja, etc.). Con Redirect(..., true) se corta la peticion aca,
+        // asi que una pagina no autorizada nunca llega a ejecutar su codigo.
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            // Que el boton "atras" despues de cerrar sesion no muestre paginas en cache.
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+
+            string destino = Seguridad.ObtenerRedireccion(Context);
+
+            if (destino != null)
+            {
+                Response.Redirect(destino, true);
+            }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -24,8 +42,7 @@ namespace Vistas
             {
                 NombreUsuario = Convert.ToString(Session["Nombre"]);
                 RolUsuario = Convert.ToString(Session["Rol"]);
-                EsMedico = RolUsuario.StartsWith("Med", StringComparison.OrdinalIgnoreCase)
-                    || RolUsuario.StartsWith("Méd", StringComparison.OrdinalIgnoreCase);
+                EsMedico = Seguridad.EsMedico(RolUsuario);
                 Iniciales = ObtenerIniciales(NombreUsuario);
             }
             else

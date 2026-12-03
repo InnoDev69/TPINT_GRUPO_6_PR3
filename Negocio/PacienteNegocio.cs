@@ -2,12 +2,17 @@
 using Datos;
 using System.Collections.Generic;
 using Entidades;
+using System.Text.RegularExpressions;
 
 namespace Negocio
 {
     public class PacienteNegocio
     {
         private DaoPaciente dao = new DaoPaciente();
+
+        // Mismas reglas que MedicoNegocio, para que paciente y medico validen igual.
+        private static readonly Regex RxTelefono = new Regex(@"^[0-9+()\-\s]{6,30}$");
+        private static readonly Regex RxEmail = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
 
         public int getCantidadRegistros()
         {
@@ -143,14 +148,14 @@ namespace Negocio
                 throw new ArgumentException("Seleccione la localidad.", nameof(persona));
             }
 
-            if (string.IsNullOrWhiteSpace(persona.Telefono))
+            if (string.IsNullOrWhiteSpace(persona.Telefono) || !RxTelefono.IsMatch(persona.Telefono.Trim()))
             {
-                throw new ArgumentException("Ingrese el teléfono.", nameof(persona));
+                throw new ArgumentException("Ingrese un teléfono válido.", nameof(persona));
             }
 
-            if (string.IsNullOrWhiteSpace(persona.Email))
+            if (string.IsNullOrWhiteSpace(persona.Email) || persona.Email.Trim().Length > 120 || !RxEmail.IsMatch(persona.Email.Trim()))
             {
-                throw new ArgumentException("Ingrese el correo electrónico.", nameof(persona));
+                throw new ArgumentException("Ingrese un correo electrónico válido.", nameof(persona));
             }
         }
     }
