@@ -8,7 +8,7 @@ namespace Negocio
 {
     public class TurnoNegocio
     {
-        private readonly DaoTurno dao = new DaoTurno();
+        private readonly TurnoDatos dao = new TurnoDatos();
 
         public int ObtenerCantidadTurnos()
         {
@@ -161,6 +161,17 @@ namespace Negocio
             if (idEstadoTurno == 2 && string.IsNullOrWhiteSpace(observacion))
             {
                 throw new ArgumentException("Debe ingresar una observación de consulta para los turnos presentes.");
+            }
+
+            Turno turno = dao.ObtenerPorId(idTurno);
+            if(turno == null)
+            {
+                return false;
+            }
+
+            if(turno.Fecha.Date > DateTime.Today)
+            {
+                throw new ArgumentException("No se puede registrat una asistencia para un turno que aún no ha ocurrido.");
             }
 
             string obsFinal = idEstadoTurno == 2 ? observacion.Trim() : null;

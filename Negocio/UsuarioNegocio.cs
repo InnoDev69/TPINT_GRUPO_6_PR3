@@ -37,7 +37,7 @@ namespace Negocio
 
             string claveHash = CalcularHash(clave);
 
-            DatosUsuario datos = new DatosUsuario();
+            UsuarioDatos datos = new UsuarioDatos();
             
             return datos.ValidarLogin(nombreUsuario.Trim(), claveHash);
             

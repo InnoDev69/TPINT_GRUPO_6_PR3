@@ -62,7 +62,7 @@ namespace Vistas
             ddlLocalidad.DataSource = negocio.ObtenerPorProvincia(idProvincia);
             ddlLocalidad.DataTextField = "NombreLocalidad";
             ddlLocalidad.DataValueField = "IdLocalidad";
-            ddlLocalidad.DataBind();
+            ddlLocalidad.DataBind();            
         }
 
 

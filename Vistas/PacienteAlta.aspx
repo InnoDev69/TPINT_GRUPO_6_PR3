@@ -108,7 +108,7 @@
             <div class="fila">
                 <div class="campo">
                     <asp:Label ID="lblProvincia" runat="server" AssociatedControlID="ddlProvincia">Provincia <span class="req">*</span></asp:Label>
-                    <asp:DropDownList ID="ddlProvincia" runat="server" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="ddlProvincia_SelectedIndexChanged">
+                    <asp:DropDownList ID="ddlProvincia" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlProvincia_SelectedIndexChanged">
                         <asp:ListItem Text="Seleccione una provincia" Value="" />
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvProvincia" runat="server" ControlToValidate="ddlProvincia"
@@ -118,7 +118,6 @@
                 <div class="campo">
                     <asp:Label ID="lblLocalidad" runat="server" AssociatedControlID="ddlLocalidad">Localidad <span class="req">*</span></asp:Label>
                     <asp:DropDownList ID="ddlLocalidad" runat="server" AppendDataBoundItems="true">
-                        <asp:ListItem Text="Seleccione una localidad" Value="" />
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvLocalidad" runat="server" ControlToValidate="ddlLocalidad"
                         InitialValue="" ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"

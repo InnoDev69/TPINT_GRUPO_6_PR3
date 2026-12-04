@@ -86,7 +86,20 @@
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="MisTurnos.aspx.cs" />
+    <Compile Include="MisPacientes.aspx.cs">
+      <DependentUpon>MisPacientes.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MisPacientes.aspx.designer.cs">
+      <DependentUpon>MisPacientes.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MisTurnos.aspx.cs">
+      <DependentUpon>MisTurnos.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MisTurnos.aspx.designer.cs">
+      <DependentUpon>MisTurnos.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Seguridad.cs" />
     <Compile Include="MedicoModificar.aspx.cs">
       <DependentUpon>MedicoModificar.aspx</DependentUpon>

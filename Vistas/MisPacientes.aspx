@@ -1,8 +1,8 @@
-﻿<%@ Page Title="Mis pacientes - Clínica San Rafael" Language="C#" MasterPageFile="~/Site.Master" %>
+﻿<%@ Page Title="Mis pacientes - Clínica San Rafael" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="MisPacientes.aspx.cs" Inherits="Vistas.MisPacientes" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Contenido" runat="server">
 
-    <div class="migas"><a href="Default.aspx">Inicio</a> / Mis pacientes</div>
+    <div class="migas"><a href="MisTurnos.aspx">Inicio</a> / Mis pacientes</div>
 
     <div class="titulo-pagina">
         <div>
@@ -14,110 +14,64 @@
     <div class="tarjeta">
         <div class="tarjeta-cab">
             <h2>Pacientes atendidos</h2>
-            <span class="nota">12 pacientes</span>
+            <asp:Label ID="lblRegistros" runat="server" CssClass="nota" />
         </div>
 
         <div class="filtros">
             <div class="fila">
                 <div class="campo">
-                    <label for="buscarMisPacientes">Buscar</label>
-                    <input type="text" id="buscarMisPacientes" placeholder="DNI, apellido o nombre..." />
+                    <asp:Label ID="lblBuscar" runat="server" AssociatedControlID="txtBuscar" Text="Buscar" />
+                    <asp:TextBox ID="txtBuscar" runat="server" placeholder="DNI, apellido o nombre..." />
                 </div>
                 <div class="campo">
-                    <label for="estadoMisPacientes">Último turno</label>
-                    <select id="estadoMisPacientes">
-                        <option>Todos</option>
-                        <option>Este mes</option>
-                        <option>Mes anterior</option>
-                    </select>
+                    <asp:Label ID="lblUltimoTurno" runat="server" AssociatedControlID="ddlUltimoTurno" Text="Último turno" />
+                    <asp:DropDownList ID="ddlUltimoTurno" runat="server">
+                        <asp:ListItem Text="Todos" Value="" />
+                        <asp:ListItem Text="Este mes" Value="ESTE" />
+                        <asp:ListItem Text="Mes anterior" Value="ANTERIOR" />
+                    </asp:DropDownList>
                 </div>
                 <div class="acciones-filtro">
-                    <a class="btn btn-azul" href="MisPacientes.aspx">Buscar</a>
-                    <a class="btn btn-secundario" href="MisPacientes.aspx">Limpiar</a>
+                    <asp:Button ID="btnBuscar" runat="server" Text="Buscar" CssClass="btn btn-azul" OnClick="btnBuscar_Click" />
+                    <asp:Button ID="btnLimpiar" runat="server" Text="Limpiar" CssClass="btn btn-secundario" CausesValidation="false" OnClick="btnLimpiar_Click" />
                 </div>
             </div>
         </div>
 
         <div class="tabla-scroll">
-            <table class="grid">
-                <thead>
-                    <tr>
-                        <th>DNI</th>
-                        <th>Paciente</th>
-                        <th>Sexo</th>
-                        <th>Localidad</th>
-                        <th>Teléfono</th>
-                        <th>Último turno</th>
-                        <th class="acciones">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="principal">30.114.587</td>
-                        <td>Gonzalez, Maria</td>
-                        <td>Femenino</td>
-                        <td>General Pacheco</td>
-                        <td>11-4523-8890</td>
-                        <td>13/11/2026 08:00</td>
-                        <td class="acciones"><a class="btn-link" href="MisTurnos.aspx">Ver turnos</a></td>
-                    </tr>
-                    <tr>
-                        <td class="principal">28.902.331</td>
-                        <td>Rodriguez, Juan</td>
-                        <td>Masculino</td>
-                        <td>San Miguel</td>
-                        <td>11-5012-7745</td>
-                        <td>13/11/2026 09:00</td>
-                        <td class="acciones"><a class="btn-link" href="MisTurnos.aspx">Ver turnos</a></td>
-                    </tr>
-                    <tr>
-                        <td class="principal">31.455.902</td>
-                        <td>Lopez, Lucia</td>
-                        <td>Femenino</td>
-                        <td>Tigre</td>
-                        <td>11-6788-1120</td>
-                        <td>13/11/2026 10:00</td>
-                        <td class="acciones"><a class="btn-link" href="MisTurnos.aspx">Ver turnos</a></td>
-                    </tr>
-                    <tr>
-                        <td class="principal">33.201.447</td>
-                        <td>Perez, Sofia</td>
-                        <td>Femenino</td>
-                        <td>Rosario</td>
-                        <td>341-555-2210</td>
-                        <td>13/11/2026 11:00</td>
-                        <td class="acciones"><a class="btn-link" href="MisTurnos.aspx">Ver turnos</a></td>
-                    </tr>
-                    <tr>
-                        <td class="principal">26.778.120</td>
-                        <td>Diaz, Carlos</td>
-                        <td>Masculino</td>
-                        <td>Cordoba Capital</td>
-                        <td>351-422-9087</td>
-                        <td>16/11/2026 08:00</td>
-                        <td class="acciones"><a class="btn-link" href="MisTurnos.aspx">Ver turnos</a></td>
-                    </tr>
-                    <tr>
-                        <td class="principal">29.887.003</td>
-                        <td>Martinez, Diego</td>
-                        <td>Masculino</td>
-                        <td>La Plata</td>
-                        <td>221-477-3390</td>
-                        <td>16/11/2026 09:00</td>
-                        <td class="acciones"><a class="btn-link" href="MisTurnos.aspx">Ver turnos</a></td>
-                    </tr>
-                </tbody>
-            </table>
+            <asp:GridView ID="gvMisPacientes" runat="server"
+                AutoGenerateColumns="false"
+                CssClass="grid"
+                GridLines="None"
+                UseAccessibleHeader="true"
+                ShowHeaderWhenEmpty="true"
+                EmptyDataText="No se encontraron pacientes."
+                DataKeyNames="DNI"
+                AllowPaging="true"
+                PageSize="8"
+                OnPageIndexChanging="gvMisPacientes_PageIndexChanging">
+                <Columns>
+                    <asp:BoundField DataField="DNI" HeaderText="DNI" ItemStyle-CssClass="principal" />
+                    <asp:BoundField DataField="Paciente" HeaderText="Paciente" />
+                    <asp:BoundField DataField="Sexo" HeaderText="Sexo" />
+                    <asp:BoundField DataField="Localidad" HeaderText="Localidad" />
+                    <asp:BoundField DataField="Telefono" HeaderText="Teléfono" />
+                    <asp:BoundField DataField="CantidadTurnos" HeaderText="Turnos" />
+                    <asp:TemplateField HeaderText="Último turno">
+                        <ItemTemplate><%# ((DateTime)Eval("UltimoTurno")).ToString("dd/MM/yyyy HH:mm") %></ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Acciones" HeaderStyle-CssClass="acciones" ItemStyle-CssClass="acciones">
+                        <ItemTemplate>
+                            <asp:HyperLink ID="lnkVerTurnos" runat="server" CssClass="btn-link" Text="Ver turnos"
+                                NavigateUrl='<%# "MisTurnos.aspx?dni=" + Eval("DNI") %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                </Columns>
+            </asp:GridView>
         </div>
 
         <div class="paginador">
-            <span class="info">Mostrando 1 a 6 de 12 registros</span>
-            <div class="paginas">
-                <a href="MisPacientes.aspx" aria-label="Anterior">&laquo;</a>
-                <span class="actual">1</span>
-                <a href="MisPacientes.aspx">2</a>
-                <a href="MisPacientes.aspx" aria-label="Siguiente">&raquo;</a>
-            </div>
+            <asp:Label ID="lblResumen" runat="server" CssClass="info" />
         </div>
     </div>
 

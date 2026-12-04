@@ -8,7 +8,7 @@ namespace Negocio
 {
     public class PacienteNegocio
     {
-        private DaoPaciente dao = new DaoPaciente();
+        private PacienteDatos dao = new PacienteDatos();
 
         // Mismas reglas que MedicoNegocio, para que paciente y medico validen igual.
         private static readonly Regex RxTelefono = new Regex(@"^[0-9+()\-\s]{6,30}$");

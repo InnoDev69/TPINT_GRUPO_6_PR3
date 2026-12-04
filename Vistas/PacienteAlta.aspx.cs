@@ -12,7 +12,6 @@ namespace Vistas
             if (!IsPostBack)
             {
                 CargarProvincias();
-                ResetearLocalidades();
             }
         }
 
@@ -24,6 +23,7 @@ namespace Vistas
             ddlProvincia.DataTextField = "NombreProvincia";
             ddlProvincia.DataValueField = "IdProvincia";
             ddlProvincia.DataBind();
+            ddlProvincia.Items.Insert(0, new ListItem("Seleccione una Provincia", ""));
         }
 
         private void ResetearLocalidades()
@@ -34,13 +34,12 @@ namespace Vistas
 
         private void CargarLocalidades(int idProvincia)
         {
+            ResetearLocalidades();
             LocalidadNegocio negocio = new LocalidadNegocio();
-
             ddlLocalidad.DataSource = negocio.ObtenerPorProvincia(idProvincia);
             ddlLocalidad.DataTextField = "NombreLocalidad";
             ddlLocalidad.DataValueField = "IdLocalidad";
             ddlLocalidad.DataBind();
-            ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad", ""));
         }
 
         protected void ddlProvincia_SelectedIndexChanged(object sender, EventArgs e)
