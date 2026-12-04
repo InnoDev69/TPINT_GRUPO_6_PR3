@@ -95,7 +95,7 @@ namespace Vistas
 
                 hfLegajoBaja.Value = legajo;
                 lblLegajoBaja.Text = legajo;
-                lblNombreBaja.Text = fila.Cells[1].Text;
+                lblNombreBaja.Text = Server.HtmlDecode(fila.Cells[1].Text);
                 pnlConfirmarBaja.Visible = true;
             }
         }

@@ -166,6 +166,13 @@ namespace Vistas
                 MostrarErrorAtencion("No se pudo cargar el turno seleccionado.");
                 return;
             }
+            
+            if (turno.Fecha.Date > DateTime.Today)
+            {
+                LimpiarFormularioAtencion();
+                MostrarErrorAtencion("No se puede registrar la asistencia de un turno futuro.");
+                return;
+            }
 
             hfIdTurnoSeleccionado.Value = turno.IdTurno.ToString();
             litTurnoSeleccionado.Text = $"Turno del {turno.Fecha:dd/MM/yyyy} a las {turno.Hora:hh\\:mm} - {turno.Paciente} ({turno.DNI})";

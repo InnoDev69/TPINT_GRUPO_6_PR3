@@ -49,6 +49,7 @@
                         <asp:ListItem Text="Femenino" Value="F" />
                         <asp:ListItem Text="Masculino" Value="M" />
                         <asp:ListItem Text="Otro" Value="O" />
+                        <asp:ListItem Text="No binario / X" Value="X" />
                     </asp:DropDownList>
                 </div>
                 <div class="campo">
