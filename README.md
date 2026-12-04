@@ -22,8 +22,11 @@ Sistema de gestión de una clínica médica en ASP.NET Web Forms (.NET Framework
 
 ## Puesta en marcha
 
-1. Abrir `BaseDatos/ClinicaDB.sql` en SSMS y ejecutarlo completo.
-2. Agregar la cadena de conexión `ClinicaDB` en `Vistas/Web.config`.
+1. Abrir `BaseDatos/ClinicaDB.sql` en SSMS y ejecutarlo completo. El script borra y vuelve a crear
+   la base `ClinicaDB`, con datos de prueba (más de 15 registros por tabla).
+2. Revisar la cadena de conexión `ClinicaDB` en `Vistas/Web.config` (sección `<connectionStrings>`).
+   Por defecto apunta a `localhost\sqlexpress` con autenticación de Windows. Si tu instancia es otra
+   (por ejemplo `(localdb)\MSSQLLocalDB` o `.`), se cambia solo ahí, sin tocar el código.
 3. Abrir `TPINT_GRUPO_6_PR3.slnx` con Visual Studio. Los paquetes NuGet se restauran solos.
 4. Establecer `Vistas` como proyecto de inicio y `Login.aspx` como página de inicio.
 5. F5.
@@ -43,31 +46,32 @@ Los archivos web están guardados como UTF-8 con BOM y `Web.config` fuerza
 
 ## Estado
 
-- [x] Estructura de 4 proyectos
-- [x] Pantalla de Login (`Vistas/Login.aspx`); validación contra la base pendiente
-- [x] Maqueta navegable de las pantallas internas (`Vistas/Site.Master` + páginas `.aspx`)
-- [ ] ABML de pacientes contra la base
-- [ ] ABML de médicos contra la base
-- [ ] Asignación de turnos contra la base
-- [ ] Informes contra la base
-- [ ] Vista del médico contra la base
+- [x] Estructura de 4 proyectos en tres capas (Entidades, Datos, Negocio, Vistas)
+- [x] Login contra la base (clave guardada con hash SHA-256) y acceso por rol
+- [x] ABML de pacientes contra la base (baja lógica, búsqueda, filtros y paginación)
+- [x] ABML de médicos contra la base, con usuario, clave y horarios de atención
+- [x] Asignación de turnos contra la base (un médico no repite día y horario)
+- [x] Informes con datos procesados (presentes/ausentes, porcentajes y detalle)
+- [x] Vista del médico: sus turnos con búsqueda y filtros, carga de presente/ausente y observación
+- [x] Reactivación: si se da de alta un paciente o médico con el DNI de uno dado de baja, se reactiva
+      con los datos nuevos en lugar de rechazarlo por DNI repetido (el médico conserva su legajo)
 
-### Maqueta navegable
+### Usuarios de prueba
 
-Las pantallas internas muestran datos de ejemplo y la navegación entre ellas está resuelta:
-Panel de administración, Pacientes (listado, alta y modificación), Médicos (listado, alta y modificación),
-Turnos (listado y asignación), Informes, y la vista del médico (Mis turnos y Mis pacientes).
-
-Credenciales de demostración mientras la validación real está pendiente:
+Cargados por el script SQL (las claves se guardan con hash, no en texto plano):
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `admin` | `admin123` | Administrador |
 | `lfernandez` | `medico123` | Médico |
-| `mgomez` | `medico123` | Médico (usuario solo de demo, no está en el script) |
+| `cmartinez`, `aperez`, `nrodriguez`, ... | `medico123` | Médicos (hay un usuario por médico, ver el script) |
 
-> Los datos de las grillas y formularios son estáticos. Las altas, bajas y modificaciones solo
-> muestran los avisos y modales de la maqueta; todavía no persisten en SQL Server.
+### Reglas a tener en cuenta
+
+- Las bajas son lógicas (`EstadoRegistro = 0`): nada se borra de las tablas principales.
+- No puede haber dos personas con el mismo DNI, ni dos médicos con el mismo legajo o usuario.
+- Cada turno dura una hora y un médico no puede tener dos turnos el mismo día y horario.
+- Dar de baja a un médico también desactiva su usuario, para que no pueda iniciar sesión.
 
 ## Trabajo en equipo
 

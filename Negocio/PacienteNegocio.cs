@@ -77,11 +77,31 @@ namespace Negocio
         // Devuelve el IdPaciente generado.
         public int Alta(Persona persona)
         {
+            bool reactivado;
+            return Alta(persona, out reactivado);
+        }
+
+        // Igual que Alta, pero si el DNI pertenece a un paciente dado de baja logica lo reactiva
+        // (con los datos nuevos) en vez de rechazarlo. "reactivado" avisa a la pantalla cual de
+        // los dos casos fue, para mostrar el mensaje correcto.
+        public int Alta(Persona persona, out bool reactivado)
+        {
+            reactivado = false;
             ValidarPersona(persona);
 
             if (dao.ExisteDni(persona.DNI))
             {
-                throw new ArgumentException("Ya existe una persona registrada con ese DNI.", nameof(persona));
+                int idPersonaInactiva;
+
+                if (!dao.ObtenerPacienteInactivoPorDni(persona.DNI, out idPersonaInactiva))
+                {
+                    throw new ArgumentException("Ya existe una persona registrada con ese DNI.", nameof(persona));
+                }
+
+                persona.IdPersona = idPersonaInactiva;
+                int idPaciente = dao.Reactivar(persona);
+                reactivado = true;
+                return idPaciente;
             }
 
             return dao.Alta(persona);

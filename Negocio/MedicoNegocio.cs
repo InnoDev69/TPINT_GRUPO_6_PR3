@@ -70,7 +70,9 @@ namespace Negocio
             return dao.ObtenerHorariosPorLegajo(legajo);
         }
 
-        public void Alta(Persona persona, Medico medico, Usuarios usuario, string repetirClave,
+        // Devuelve true si el alta fue en realidad la reactivacion de un medico dado de baja
+        // (mismo DNI), y false si fue un medico nuevo.
+        public bool Alta(Persona persona, Medico medico, Usuarios usuario, string repetirClave,
             List<int> dias, TimeSpan horaDesde, TimeSpan horaHasta,
             TimeSpan? horaDesdeTarde, TimeSpan? horaHastaTarde)
         {
@@ -82,30 +84,61 @@ namespace Negocio
             ValidarUsuario(usuario, repetirClave, true);
             ValidarHorarios(dias, horaDesde, horaHasta, horaDesdeTarde, horaHastaTarde);
 
+            // Si el DNI es de un medico dado de baja logica, el alta pasa a ser una reactivacion.
+            bool reactivar = false;
+            int idPersonaInactiva = 0;
+
             if (dao.ExisteDni(persona.DNI, 0))
             {
-                throw new ArgumentException("Ya existe una persona registrada con ese DNI.");
+                string legajoInactivo;
+
+                if (!dao.ObtenerMedicoInactivoPorDni(persona.DNI, out idPersonaInactiva, out legajoInactivo))
+                {
+                    throw new ArgumentException("Ya existe una persona registrada con ese DNI.");
+                }
+
+                // El legajo es la clave del medico: se reactiva con el que ya tenia.
+                if (!string.Equals(legajoInactivo, medico.Legajo.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ArgumentException("Ese DNI pertenece a un médico dado de baja con el legajo "
+                        + legajoInactivo + ". Para reactivarlo use ese mismo legajo.");
+                }
+
+                medico.Legajo = legajoInactivo;
+                persona.IdPersona = idPersonaInactiva;
+                reactivar = true;
             }
 
-            if (dao.ExisteLegajo(medico.Legajo))
+            if (!reactivar && dao.ExisteLegajo(medico.Legajo))
             {
-                throw new ArgumentException("Ya existe un médico con ese legajo.");
+                throw new ArgumentException("Ya existe un médico (activo o dado de baja) con ese legajo.");
             }
 
-            if (dao.ExisteNombreUsuario(usuario.NombreUsuario, 0))
+            // Al reactivar se excluye a la propia persona: puede conservar su nombre de usuario anterior.
+            if (dao.ExisteNombreUsuario(usuario.NombreUsuario, reactivar ? idPersonaInactiva : 0))
             {
                 throw new ArgumentException("Ya existe un usuario con ese nombre. Elija otro.");
             }
 
             try
             {
-                dao.Alta(persona, medico, usuario, dias.Distinct().ToList(),
-                    horaDesde, horaHasta, horaDesdeTarde, horaHastaTarde);
+                if (reactivar)
+                {
+                    dao.Reactivar(persona, medico, usuario, dias.Distinct().ToList(),
+                        horaDesde, horaHasta, horaDesdeTarde, horaHastaTarde);
+                }
+                else
+                {
+                    dao.Alta(persona, medico, usuario, dias.Distinct().ToList(),
+                        horaDesde, horaHasta, horaDesdeTarde, horaHastaTarde);
+                }
             }
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
                 throw new ArgumentException("Ya existe un médico con ese DNI, legajo o usuario.");
             }
+
+            return reactivar;
         }
 
         public void Modificar(Persona persona, Medico medico, Usuarios usuario, string repetirClave,

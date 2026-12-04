@@ -16,7 +16,7 @@
 
     <asp:Panel ID="pnlAvisoOk" runat="server" CssClass="aviso aviso-ok" Visible="false" role="status">
         <span aria-hidden="true">&#10003;</span>
-        <div>El paciente se agregó correctamente en la base de datos.</div>
+        <div><%: MensajeOk %></div>
     </asp:Panel>
 
     <asp:Panel ID="pnlAvisoError" runat="server" CssClass="aviso aviso-error" Visible="false" role="alert">

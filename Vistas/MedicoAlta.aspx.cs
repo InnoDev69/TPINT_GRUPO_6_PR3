@@ -150,10 +150,10 @@ namespace Vistas
                 TimeSpan? horaDesdeTarde = LeerHora(txtHoraDesdeTarde, "la hora desde (tarde)", false);
                 TimeSpan? horaHastaTarde = LeerHora(txtHoraHastaTarde, "la hora hasta (tarde)", false);
 
-                new MedicoNegocio().Alta(persona, medico, usuario, txtRepetirClave.Text,
+                bool reactivado = new MedicoNegocio().Alta(persona, medico, usuario, txtRepetirClave.Text,
                     dias, horaDesde, horaHasta, horaDesdeTarde, horaHastaTarde);
 
-                Response.Redirect("MedicoAlta.aspx?ok=1", false);
+                Response.Redirect("MedicoAlta.aspx?ok=" + (reactivado ? "2" : "1"), false);
                 Context.ApplicationInstance.CompleteRequest();
             }
             catch (ArgumentException ex)

@@ -143,6 +143,97 @@ namespace Datos
             return cantidad > 0;
         }
 
+        // Busca un paciente dado de baja logica con ese DNI (para poder reactivarlo en vez de
+        // rechazar el alta por "DNI repetido"). Si la persona es o fue medico no cuenta: ese DNI
+        // sigue bloqueado. Devuelve el IdPersona del paciente dado de baja.
+        public bool ObtenerPacienteInactivoPorDni(string dni, out int idPersona)
+        {
+            const string sql = @"SELECT per.IdPersona
+                                 FROM   Personas per
+                                        INNER JOIN Pacientes pac ON pac.IdPersona = per.IdPersona
+                                 WHERE  per.DNI = @dni
+                                        AND pac.EstadoRegistro = 0
+                                        AND NOT EXISTS (SELECT 1 FROM Medicos m WHERE m.IdPersona = per.IdPersona);";
+
+            List<int> lista = AccesoDatos.Listar(sql,
+                dr => Convert.ToInt32(dr["IdPersona"]),
+                new SqlParameter("@dni", dni.Trim()));
+
+            if (lista.Count == 0)
+            {
+                idPersona = 0;
+                return false;
+            }
+
+            idPersona = lista[0];
+            return true;
+        }
+
+        // Reactivacion de un paciente dado de baja: actualiza los datos de la Persona con lo que
+        // se cargo en el alta y vuelve a poner activos Personas y Pacientes, en una transaccion.
+        // persona.IdPersona tiene que venir cargado. Devuelve el IdPaciente.
+        public int Reactivar(Persona persona)
+        {
+            const string sqlPersona = @"
+                UPDATE Personas
+                SET    Nombre          = @nombre,
+                       Apellido        = @apellido,
+                       Sexo            = @sexo,
+                       Nacionalidad    = @nacionalidad,
+                       FechaNacimiento = @fechaNacimiento,
+                       Direccion       = @direccion,
+                       IdLocalidad     = @idLocalidad,
+                       Email           = @email,
+                       Telefono        = @telefono,
+                       EstadoRegistro  = 1
+                WHERE  IdPersona = @idPersona;";
+
+            const string sqlPaciente = @"
+                UPDATE Pacientes SET EstadoRegistro = 1 WHERE IdPersona = @idPersona;
+                SELECT IdPaciente FROM Pacientes WHERE IdPersona = @idPersona;";
+
+            using (SqlConnection cn = new Vistas.Datos.ConexionBD().ObtenerConexion())
+            {
+                cn.Open();
+
+                using (SqlTransaction tx = cn.BeginTransaction())
+                {
+                    try
+                    {
+                        using (SqlCommand cmd = new SqlCommand(sqlPersona, cn, tx))
+                        {
+                            cmd.Parameters.Add(new SqlParameter("@nombre", persona.Nombre.Trim()));
+                            cmd.Parameters.Add(new SqlParameter("@apellido", persona.Apellido.Trim()));
+                            cmd.Parameters.Add(new SqlParameter("@sexo", persona.Sexo.ToString()));
+                            cmd.Parameters.Add(new SqlParameter("@nacionalidad", persona.Nacionalidad.Trim()));
+                            cmd.Parameters.Add(new SqlParameter("@fechaNacimiento", persona.FechaNacimiento));
+                            cmd.Parameters.Add(new SqlParameter("@direccion", persona.Direccion.Trim()));
+                            cmd.Parameters.Add(new SqlParameter("@idLocalidad", persona.IdLocalidad));
+                            cmd.Parameters.Add(new SqlParameter("@email", persona.Email.Trim()));
+                            cmd.Parameters.Add(new SqlParameter("@telefono", persona.Telefono.Trim()));
+                            cmd.Parameters.Add(new SqlParameter("@idPersona", persona.IdPersona));
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        int idPaciente;
+                        using (SqlCommand cmd = new SqlCommand(sqlPaciente, cn, tx))
+                        {
+                            cmd.Parameters.Add(new SqlParameter("@idPersona", persona.IdPersona));
+                            idPaciente = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+
+                        tx.Commit();
+                        return idPaciente;
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+
         // Alta de paciente = alta de Persona + alta de Pacientes (IdPersona), en una sola
         // transaccion. Devuelve el IdPaciente generado.
         public int Alta(Persona persona)

@@ -174,10 +174,12 @@
         </div>
     </div>
 
-    <% if (Request.QueryString["ok"] == "1") { %>
+    <% if (Request.QueryString["ok"] == "1" || Request.QueryString["ok"] == "2") { %>
         <div class="aviso aviso-ok" role="status">
             <span aria-hidden="true">&#10003;</span>
-            <div>El médico se agregó correctamente en la base de datos.</div>
+            <div><%: Request.QueryString["ok"] == "2"
+                    ? "Ese DNI pertenecía a un médico dado de baja: se reactivó con los datos, el usuario y los horarios ingresados."
+                    : "El médico se agregó correctamente en la base de datos." %></div>
         </div>
     <% } %>
 

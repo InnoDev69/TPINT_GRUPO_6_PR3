@@ -7,6 +7,9 @@ namespace Vistas
 {
     public partial class PacienteAlta : System.Web.UI.Page
     {
+        // Texto del aviso verde: lo cambia btnGuardar_Click segun sea alta nueva o reactivacion.
+        protected string MensajeOk = "El paciente se agregó correctamente en la base de datos.";
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -75,7 +78,12 @@ namespace Vistas
             try
             {
                 PacienteNegocio negocio = new PacienteNegocio();
-                negocio.Alta(persona);
+                bool reactivado;
+                negocio.Alta(persona, out reactivado);
+
+                MensajeOk = reactivado
+                    ? "Ese DNI pertenecía a un paciente dado de baja: se reactivó con los datos ingresados."
+                    : "El paciente se agregó correctamente en la base de datos.";
 
                 LimpiarFormulario();
                 pnlAvisoOk.Visible = true;
