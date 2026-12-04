@@ -15,7 +15,19 @@
     </div>
 
           <asp:Label ID="lblError" runat="server" CssClass="aviso aviso-error" Visible="false" />
+      <% if (Request.QueryString["ok"] == "1"
+        || Request.QueryString["ok"] == "2") { %>
 
+        <div class="aviso aviso-ok" role="status">
+            <span aria-hidden="true">&#10003;</span>
+            <div>
+                <%: Request.QueryString["ok"] == "2"
+                    ? "Ese DNI pertenecía a un médico dado de baja: se reactivó con los datos, el usuario y los horarios ingresados."
+                    : "El médico se agregó correctamente en la base de datos." %>
+            </div>
+        </div>
+
+    <% } %>
   <div class="tarjeta">
         <div class="tarjeta-cab">
             <h2>Alta de médico</h2>
@@ -174,14 +186,5 @@
             </div>
         </div>
     </div>
-
-    <% if (Request.QueryString["ok"] == "1" || Request.QueryString["ok"] == "2") { %>
-        <div class="aviso aviso-ok" role="status">
-            <span aria-hidden="true">&#10003;</span>
-            <div><%: Request.QueryString["ok"] == "2"
-                    ? "Ese DNI pertenecía a un médico dado de baja: se reactivó con los datos, el usuario y los horarios ingresados."
-                    : "El médico se agregó correctamente en la base de datos." %></div>
-        </div>
-    <% } %>
 
 </asp:Content>
