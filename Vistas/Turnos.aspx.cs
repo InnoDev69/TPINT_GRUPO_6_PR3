@@ -142,6 +142,14 @@ namespace Vistas
                     return;
                 }
 
+                if (turno.IdEstadoTurno != 1)
+                {
+                    pnlAviso.CssClass = "aviso aviso-error";
+                    lblAviso.Text = "Solo se pueden cancelar turnos pendientes.";
+                    pnlAviso.Visible = true;
+                    return;
+                }
+
                 hfIdTurnoBaja.Value = idTurno.ToString();
                 lblPacienteBaja.Text = turno.Paciente;
                 lblFechaHoraBaja.Text = turno.Fecha.ToString("dd/MM/yyyy") + " a las " + turno.Hora.ToString(@"hh\:mm");
@@ -173,11 +181,21 @@ namespace Vistas
             try
             {
                 TurnoNegocio negocio = new TurnoNegocio();
-                negocio.DarDeBaja(idTurno);
+                bool cancelado = negocio.DarDeBaja(idTurno);
 
                 pnlConfirmarBaja.Visible = false;
-                pnlAviso.CssClass = "aviso aviso-ok";
-                lblAviso.Text = "El turno se canceló correctamente y el horario quedó disponible.";
+
+                if (cancelado)
+                {
+                    pnlAviso.CssClass = "aviso aviso-ok";
+                    lblAviso.Text = "El turno se canceló correctamente y el horario quedó disponible.";
+                }
+                else
+                {
+                    pnlAviso.CssClass = "aviso aviso-error";
+                    lblAviso.Text = "No se pudo cancelar el turno. Solo se pueden cancelar turnos pendientes.";
+                }
+
                 pnlAviso.Visible = true;
 
                 MostrarCantidadRegistros();

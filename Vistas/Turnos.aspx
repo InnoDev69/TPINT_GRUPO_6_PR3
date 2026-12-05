@@ -100,7 +100,8 @@
                     <asp:TemplateField HeaderText="Acciones" HeaderStyle-CssClass="acciones" ItemStyle-CssClass="acciones">
                         <ItemTemplate>
                             <asp:LinkButton ID="lnkEliminar" runat="server" CssClass="btn-link peligro" Text="Eliminar"
-                                CommandName="Eliminar" CommandArgument='<%# Eval("IdTurno") %>' CausesValidation="false" />
+                                CommandName="Eliminar" CommandArgument='<%# Eval("IdTurno") %>' CausesValidation="false"
+                                Visible='<%# Convert.ToInt32(Eval("IdEstadoTurno")) == 1 %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
                 </Columns>

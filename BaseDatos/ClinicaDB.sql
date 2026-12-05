@@ -294,7 +294,10 @@ INSERT INTO Especialidades (Descripcion) VALUES
     (N'Otorrinolaringologia'),
     (N'Psiquiatria'),
     (N'Endocrinologia'),
-    (N'Nutricion');
+    (N'Nutricion'),
+    (N'Urologia'),
+    (N'Gastroenterologia'),
+    (N'Reumatologia');
 GO
 
 INSERT INTO DiasAtencion (IdDia, NombreDia) VALUES
@@ -488,59 +491,107 @@ INSERT INTO MedicosHorarios (Legajo, IdDia, HoraDesde, HoraHasta) VALUES
     ('MP-015', 5, '14:00', '18:00');
 GO
 
-INSERT INTO Turnos (Legajo, IdPaciente, IdEspecialidad, Fecha, Hora, IdEstadoTurno, Observacion) VALUES
-    ('MP-001', 1, 1, '2026-10-02', '08:00', 2, N'Control de rutina. Sin cambios.'),
-    ('MP-002', 2, 2, '2026-10-06', '09:00', 2, N'Se ajusto medicacion.'),
-    ('MP-003', 3, 3, '2026-10-07', '10:00', 3, NULL),
-    ('MP-004', 4, 4, '2026-10-10', '11:00', 1, NULL),
-    ('MP-005', 5, 5, '2026-10-14', '14:00', 2, N'Consulta por dolor leve, se indica reposo.'),
-    ('MP-006', 6, 6, '2026-10-17', '15:00', 2, N'Control post operatorio favorable.'),
-    ('MP-007', 7, 7, '2026-10-19', '16:00', 3, NULL),
-    ('MP-008', 8, 8, '2026-10-22', '17:00', 1, NULL),
-    ('MP-009', 9, 9, '2026-10-26', '08:00', 2, N'Se indica tratamiento por 10 dias.'),
-    ('MP-010', 10, 10, '2026-10-29', '09:00', 2, N'Control de presion arterial.'),
-    ('MP-011', 11, 11, '2026-11-02', '10:00', 3, NULL),
-    ('MP-012', 12, 12, '2026-11-03', '11:00', 1, NULL),
-    ('MP-013', 13, 1, '2026-11-06', '14:00', 2, N'Paciente estable, control en 30 dias.'),
-    ('MP-014', 14, 2, '2026-11-10', '15:00', 2, N'Se solicitaron estudios complementarios.'),
-    ('MP-015', 15, 3, '2026-11-13', '16:00', 3, NULL),
-    ('MP-001', 1, 1, '2026-11-16', '17:00', 1, NULL),
-    ('MP-002', 2, 2, '2026-11-19', '08:00', 2, N'Se deriva a estudio de laboratorio.'),
-    ('MP-003', 3, 3, '2026-11-23', '09:00', 2, N'Paciente asintomatico.'),
-    ('MP-004', 4, 4, '2026-11-24', '10:00', 3, NULL),
-    ('MP-005', 5, 5, '2026-11-27', '11:00', 1, NULL),
-    ('MP-006', 6, 6, '2026-12-01', '14:00', 2, N'Control de rutina. Sin cambios.'),
-    ('MP-007', 7, 7, '2026-12-04', '15:00', 2, N'Se ajusto medicacion.'),
-    ('MP-008', 8, 8, '2026-12-08', '16:00', 3, NULL),
-    ('MP-009', 9, 9, '2026-12-09', '17:00', 1, NULL),
-    ('MP-010', 10, 10, '2026-12-12', '08:00', 2, N'Consulta por dolor leve, se indica reposo.'),
-    ('MP-011', 11, 11, '2026-12-16', '09:00', 2, N'Control post operatorio favorable.'),
-    ('MP-012', 12, 12, '2026-12-19', '10:00', 3, NULL),
-    ('MP-013', 13, 1, '2026-12-21', '11:00', 1, NULL),
-    ('MP-014', 14, 2, '2026-12-24', '14:00', 2, N'Se indica tratamiento por 10 dias.'),
-    ('MP-015', 15, 3, '2026-10-05', '15:00', 2, N'Control de presion arterial.'),
-    ('MP-001', 1, 1, '2026-10-07', '16:00', 3, NULL),
-    ('MP-002', 2, 2, '2026-10-10', '17:00', 1, NULL),
-    ('MP-003', 3, 3, '2026-10-12', '08:00', 2, N'Paciente estable, control en 30 dias.'),
-    ('MP-004', 4, 4, '2026-10-15', '09:00', 2, N'Se solicitaron estudios complementarios.'),
-    ('MP-005', 5, 5, '2026-10-19', '10:00', 3, NULL),
-    ('MP-006', 6, 6, '2026-10-22', '11:00', 1, NULL),
-    ('MP-007', 7, 7, '2026-10-26', '14:00', 2, N'Se deriva a estudio de laboratorio.'),
-    ('MP-008', 8, 8, '2026-10-27', '15:00', 2, N'Paciente asintomatico.'),
-    ('MP-009', 9, 9, '2026-10-30', '16:00', 3, NULL),
-    ('MP-010', 10, 10, '2026-11-03', '17:00', 1, NULL),
-    ('MP-011', 11, 11, '2026-11-06', '08:00', 2, N'Control de rutina. Sin cambios.'),
-    ('MP-012', 12, 12, '2026-11-10', '09:00', 2, N'Se ajusto medicacion.'),
-    ('MP-013', 13, 1, '2026-11-11', '10:00', 3, NULL),
-    ('MP-014', 14, 2, '2026-11-14', '11:00', 1, NULL),
-    ('MP-015', 15, 3, '2026-11-18', '14:00', 2, N'Consulta por dolor leve, se indica reposo.'),
-    ('MP-001', 1, 1, '2026-11-20', '15:00', 2, N'Control post operatorio favorable.'),
-    ('MP-002', 2, 2, '2026-11-24', '16:00', 3, NULL),
-    ('MP-003', 3, 3, '2026-11-27', '17:00', 1, NULL);
+/* Turnos de prueba con fechas RELATIVAS al dia en que se ejecuta el script.
+   Presente/Ausente (2,3) caen siempre en el pasado; Pendiente (1) siempre en el futuro.
+   Cada turno se acomoda al dia y hora de atencion del medico. */
+CREATE TABLE #SemillaTurnos (
+    Legajo          VARCHAR(10)  NOT NULL,
+    IdPaciente      INT          NOT NULL,
+    IdEspecialidad  INT          NOT NULL,
+    Hora            TIME         NOT NULL,
+    IdEstadoTurno   TINYINT      NOT NULL,
+    Observacion     VARCHAR(300) NULL,
+    Desplazamiento  INT          NOT NULL   -- dias respecto de hoy
+);
+
+INSERT INTO #SemillaTurnos (Legajo, IdPaciente, IdEspecialidad, Hora, IdEstadoTurno, Observacion, Desplazamiento) VALUES
+    ('MP-001', 1, 1, '08:00', 2, N'Control de rutina. Sin cambios.', -2),
+    ('MP-002', 2, 2, '09:00', 2, N'Se ajusto medicacion.', -15),
+    ('MP-003', 3, 3, '10:00', 3, NULL, -27),
+    ('MP-004', 4, 4, '11:00', 1, NULL, 1),
+    ('MP-005', 5, 5, '14:00', 2, N'Consulta por dolor leve, se indica reposo.', -40),
+    ('MP-006', 6, 6, '15:00', 2, N'Control post operatorio favorable.', -52),
+    ('MP-007', 7, 7, '16:00', 3, NULL, -65),
+    ('MP-008', 8, 8, '17:00', 1, NULL, 14),
+    ('MP-009', 9, 9, '08:00', 2, N'Se indica tratamiento por 10 dias.', -13),
+    ('MP-010', 10, 10, '09:00', 2, N'Control de presion arterial.', -25),
+    ('MP-011', 11, 11, '10:00', 3, NULL, -38),
+    ('MP-012', 12, 12, '11:00', 1, NULL, 27),
+    ('MP-013', 13, 1, '14:00', 2, N'Paciente estable, control en 30 dias.', -51),
+    ('MP-014', 14, 2, '15:00', 2, N'Se solicitaron estudios complementarios.', -63),
+    ('MP-015', 15, 3, '16:00', 3, NULL, -11),
+    ('MP-001', 1, 1, '17:00', 1, NULL, 9),
+    ('MP-002', 2, 2, '08:00', 2, N'Se deriva a estudio de laboratorio.', -24),
+    ('MP-003', 3, 3, '09:00', 2, N'Paciente asintomatico.', -36),
+    ('MP-004', 4, 4, '10:00', 3, NULL, -49),
+    ('MP-005', 5, 5, '11:00', 1, NULL, 22),
+    ('MP-006', 6, 6, '14:00', 2, N'Control de rutina. Sin cambios.', -61),
+    ('MP-007', 7, 7, '15:00', 2, N'Se ajusto medicacion.', -9),
+    ('MP-008', 8, 8, '16:00', 3, NULL, -22),
+    ('MP-009', 9, 9, '17:00', 1, NULL, 4),
+    ('MP-010', 10, 10, '08:00', 2, N'Consulta por dolor leve, se indica reposo.', -34),
+    ('MP-011', 11, 11, '09:00', 2, N'Control post operatorio favorable.', -47),
+    ('MP-012', 12, 12, '10:00', 3, NULL, -60),
+    ('MP-013', 13, 1, '11:00', 1, NULL, 17),
+    ('MP-014', 14, 2, '14:00', 2, N'Se indica tratamiento por 10 dias.', -7),
+    ('MP-015', 15, 3, '15:00', 2, N'Control de presion arterial.', -20),
+    ('MP-001', 1, 1, '16:00', 3, NULL, -33),
+    ('MP-002', 2, 2, '17:00', 1, NULL, 30),
+    ('MP-003', 3, 3, '08:00', 2, N'Paciente estable, control en 30 dias.', -45),
+    ('MP-004', 4, 4, '09:00', 2, N'Se solicitaron estudios complementarios.', -58),
+    ('MP-005', 5, 5, '10:00', 3, NULL, -6),
+    ('MP-006', 6, 6, '11:00', 1, NULL, 12),
+    ('MP-007', 7, 7, '14:00', 2, N'Se deriva a estudio de laboratorio.', -18),
+    ('MP-008', 8, 8, '15:00', 2, N'Paciente asintomatico.', -31),
+    ('MP-009', 9, 9, '16:00', 3, NULL, -43),
+    ('MP-010', 10, 10, '17:00', 1, NULL, 25),
+    ('MP-011', 11, 11, '08:00', 2, N'Control de rutina. Sin cambios.', -56),
+    ('MP-012', 12, 12, '09:00', 2, N'Se ajusto medicacion.', -4),
+    ('MP-013', 13, 1, '10:00', 3, NULL, -16),
+    ('MP-014', 14, 2, '11:00', 1, NULL, 6),
+    ('MP-015', 15, 3, '14:00', 2, N'Consulta por dolor leve, se indica reposo.', -29),
+    ('MP-001', 1, 1, '15:00', 2, N'Control post operatorio favorable.', -42),
+    ('MP-002', 2, 2, '16:00', 3, NULL, -54),
+    ('MP-003', 3, 3, '17:00', 1, NULL, 19);
+
+DECLARE @hoy DATE = CAST(GETDATE() AS DATE);
+
+INSERT INTO Turnos (Legajo, IdPaciente, IdEspecialidad, Fecha, Hora, IdEstadoTurno, Observacion)
+SELECT s.Legajo, s.IdPaciente, s.IdEspecialidad, f.Fecha, s.Hora, s.IdEstadoTurno, s.Observacion
+FROM #SemillaTurnos s
+CROSS APPLY (
+    SELECT TOP (1) c.Fecha
+    FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13)) d(n)
+    CROSS APPLY (
+        SELECT DATEADD(DAY,
+                       s.Desplazamiento + CASE WHEN s.IdEstadoTurno = 1 THEN d.n ELSE -d.n END,
+                       @hoy) AS Fecha
+    ) c
+    WHERE ( (s.IdEstadoTurno = 1 AND c.Fecha > @hoy)
+         OR (s.IdEstadoTurno <> 1 AND c.Fecha < @hoy) )
+      AND EXISTS (SELECT 1
+                  FROM MedicosHorarios h
+                  WHERE h.Legajo = s.Legajo
+                    AND h.IdDia = (DATEDIFF(DAY, '19000101', c.Fecha) % 7) + 1
+                    AND s.Hora >= h.HoraDesde
+                    AND s.Hora <  h.HoraHasta)
+    ORDER BY d.n
+) f;
+
+DROP TABLE #SemillaTurnos;
 GO
 
 /* ======================= CONSULTAS DE VERIFICACION ================= */
 -- SELECT * FROM vw_Turnos ORDER BY Fecha, Hora;
 -- SELECT COUNT(*) AS TotalPersonas FROM Personas;
 -- SELECT COUNT(*) AS TotalTurnos   FROM Turnos;
+
+-- Presente/Ausente con fecha futura (debe dar 0)
+-- SELECT * FROM Turnos WHERE IdEstadoTurno IN (2,3) AND Fecha >= CAST(GETDATE() AS DATE);
+
+-- Pendientes ya vencidos (debe dar 0)
+-- SELECT * FROM Turnos WHERE IdEstadoTurno = 1 AND Fecha <= CAST(GETDATE() AS DATE);
+
+-- Total de turnos (debe dar 48)
+-- SELECT COUNT(*) FROM Turnos;
 GO
