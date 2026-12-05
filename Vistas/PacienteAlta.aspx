@@ -35,7 +35,7 @@
         <div class="tarjeta-cuerpo">
             <div class="fila">
                 <div class="campo">
-                    <asp:Label ID="lblDni" runat="server" AssociatedControlID="txtDni">DNI <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblDni" runat="server">DNI <span class="req">*</span></asp:Label>
                     <asp:TextBox ID="txtDni" runat="server" MaxLength="8" placeholder="Sin puntos" />
                     <asp:RequiredFieldValidator ID="rfvDni" runat="server" ControlToValidate="txtDni"
                         ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
@@ -46,7 +46,7 @@
                         ErrorMessage="El DNI debe tener 7 u 8 números, sin puntos." />
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblNombre" runat="server" AssociatedControlID="txtNombre">Nombre <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblNombre" runat="server">Nombre <span class="req">*</span></asp:Label>
                     <asp:TextBox ID="txtNombre" runat="server" MaxLength="50" placeholder="Nombre" />
                     <asp:RequiredFieldValidator ID="rfvNombre" runat="server" ControlToValidate="txtNombre"
                         ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
@@ -57,7 +57,7 @@
                         ErrorMessage="El nombre solo puede contener letras." />
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblApellido" runat="server" AssociatedControlID="txtApellido">Apellido <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblApellido" runat="server">Apellido <span class="req">*</span></asp:Label>
                     <asp:TextBox ID="txtApellido" runat="server" MaxLength="50" placeholder="Apellido" />
                     <asp:RequiredFieldValidator ID="rfvApellido" runat="server" ControlToValidate="txtApellido"
                         ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
@@ -71,19 +71,20 @@
 
             <div class="fila">
                 <div class="campo">
-                    <asp:Label ID="lblSexo" runat="server" AssociatedControlID="ddlSexo">Sexo <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblSexo" runat="server">Sexo <span class="req">*</span></asp:Label>
                     <asp:DropDownList ID="ddlSexo" runat="server">
                         <asp:ListItem Text="Seleccione..." Value="" />
                         <asp:ListItem Text="Femenino" Value="F" />
                         <asp:ListItem Text="Masculino" Value="M" />
                         <asp:ListItem Text="Otro" Value="O" />
+                        <asp:ListItem Text="No binario / X" Value="X" />
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvSexo" runat="server" ControlToValidate="ddlSexo"
                         InitialValue="" ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
                         ErrorMessage="Seleccione el sexo." />
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblNacionalidad" runat="server" AssociatedControlID="ddlNacionalidad">Nacionalidad <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblNacionalidad" runat="server">Nacionalidad <span class="req">*</span></asp:Label>
                     <asp:DropDownList ID="ddlNacionalidad" runat="server">
                         <asp:ListItem Text="Seleccione una nacionalidad" Value="" />
                         <asp:ListItem Text="Argentina" Value="Argentina" />
@@ -97,7 +98,7 @@
                         ErrorMessage="Seleccione la nacionalidad." />
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblFechaNacimiento" runat="server" AssociatedControlID="txtFechaNacimiento">Fecha de nacimiento <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblFechaNacimiento" runat="server">Fecha de nacimiento <span class="req">*</span></asp:Label>
                     <asp:TextBox ID="txtFechaNacimiento" runat="server" TextMode="Date" />
                     <asp:RequiredFieldValidator ID="rfvFechaNacimiento" runat="server" ControlToValidate="txtFechaNacimiento"
                         ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
@@ -107,7 +108,7 @@
 
             <div class="fila">
                 <div class="campo">
-                    <asp:Label ID="lblProvincia" runat="server" AssociatedControlID="ddlProvincia">Provincia <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblProvincia" runat="server">Provincia <span class="req">*</span></asp:Label>
                     <asp:DropDownList ID="ddlProvincia" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlProvincia_SelectedIndexChanged">
                         <asp:ListItem Text="Seleccione una provincia" Value="" />
                     </asp:DropDownList>
@@ -116,15 +117,16 @@
                         ErrorMessage="Seleccione la provincia." />
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblLocalidad" runat="server" AssociatedControlID="ddlLocalidad">Localidad <span class="req">*</span></asp:Label>
-                    <asp:DropDownList ID="ddlLocalidad" runat="server" AppendDataBoundItems="true">
+                    <asp:Label ID="lblLocalidad" runat="server">Localidad <span class="req">*</span></asp:Label>
+                    <asp:DropDownList ID="ddlLocalidad" runat="server">
+                        <asp:ListItem Text="Seleccione..." Value="0" />
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvLocalidad" runat="server" ControlToValidate="ddlLocalidad"
                         InitialValue="" ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
                         ErrorMessage="Seleccione la localidad." />
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblDireccion" runat="server" AssociatedControlID="txtDireccion">Dirección <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblDireccion" runat="server">Dirección <span class="req">*</span></asp:Label>
                     <asp:TextBox ID="txtDireccion" runat="server" MaxLength="120" />
                     <asp:RequiredFieldValidator ID="rfvDireccion" runat="server" ControlToValidate="txtDireccion"
                         ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
@@ -134,7 +136,7 @@
 
             <div class="fila">
                 <div class="campo">
-                    <asp:Label ID="lblTelefono" runat="server" AssociatedControlID="txtTelefono">Teléfono <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblTelefono" runat="server">Teléfono <span class="req">*</span></asp:Label>
                     <asp:TextBox ID="txtTelefono" runat="server" TextMode="Phone" MaxLength="30" placeholder="11-0000-0000" />
                     <asp:RequiredFieldValidator ID="rfvTelefono" runat="server" ControlToValidate="txtTelefono"
                         ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
@@ -145,7 +147,7 @@
                         ErrorMessage="Ingrese un teléfono válido (números, espacios, guiones, + y paréntesis)." />
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblEmail" runat="server" AssociatedControlID="txtEmail">Correo electrónico <span class="req">*</span></asp:Label>
+                    <asp:Label ID="lblEmail" runat="server">Correo electrónico <span class="req">*</span></asp:Label>
                     <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" MaxLength="120" placeholder="correo@dominio.com" />
                     <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail"
                         ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"
@@ -161,7 +163,7 @@
                 <asp:Button ID="btnGuardar" runat="server" Text="Guardar paciente" CssClass="btn btn-primario"
                     ValidationGroup="paciente" OnClick="btnGuardar_Click" />
                 <asp:HyperLink ID="lnkCancelar" runat="server" CssClass="btn btn-secundario" NavigateUrl="Pacientes.aspx" Text="Cancelar" />
-                <span class="nota ayuda">Los datos se validan antes de guardar en la base de datos.</span>
+                <span class="nota ayuda">Los datos se validan antes de guardar en la base de datos.</span>                
             </div>
         </div>
     </div>

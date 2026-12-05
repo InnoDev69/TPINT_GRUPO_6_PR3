@@ -1,6 +1,7 @@
 ﻿using Entidades;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
@@ -27,6 +28,7 @@ namespace Datos
                         CASE per.Sexo
                             WHEN 'F' THEN 'Femenino'
                             WHEN 'M' THEN 'Masculino'
+                            WHEN 'X' THEN 'No Binario'
                             ELSE 'Otro'
                         END AS Sexo,
                         loc.NombreLocalidad AS Localidad,
@@ -300,6 +302,68 @@ namespace Datos
             };
             
             return AccesoDatos.Ejecutar(sql, parametrosPersona);
+        }
+
+        public int ObtenerCantidadPorMedico(string legajo)
+        {
+            const string sql = @"SELECT COUNT(DISTINCT t.IdPaciente)
+                                FROM   Turnos t
+                                       INNER JOIN Medicos m ON m.Legajo = t.Legajo
+                                WHERE  m.Legajo = @legajo
+                                       AND t.EstadoRegistro = 1;";
+            return Convert.ToInt32(AccesoDatos.Escalar(sql, new SqlParameter("@legajo", legajo.Trim())));
+        }
+        public List<MisPacienteListado> ListarPorMedico(string legajo, string texto, DateTime? desde, DateTime? hasta)
+        {
+            if (string.IsNullOrWhiteSpace(legajo))
+            {
+                return new List<MisPacienteListado>();
+            }
+
+            const string sql = @"
+                                SELECT  per.DNI,
+                                        per.Apellido + ', ' + per.Nombre AS Paciente,
+                                        CASE per.Sexo
+                                            WHEN 'F' THEN 'Femenino'
+                                            WHEN 'M' THEN 'Masculino'
+                                            WHEN 'X' THEN 'No Binario'
+                                            ELSE 'Otro'
+                                        END AS Sexo,
+                                        loc.NombreLocalidad AS Localidad,
+                                        per.Telefono,
+                                        MAX(CAST(t.Fecha AS DATETIME) + CAST(t.Hora AS DATETIME)) AS UltimoTurno
+                                FROM    Turnos t
+                                        INNER JOIN Pacientes pac   ON pac.IdPaciente = t.IdPaciente
+                                        INNER JOIN Personas per    ON per.IdPersona = pac.IdPersona
+                                        INNER JOIN Localidades loc ON loc.IdLocalidad = per.IdLocalidad
+                                WHERE   t.Legajo = @legajo
+                                        AND t.EstadoRegistro = 1
+                                        AND pac.EstadoRegistro = 1
+                                        AND per.EstadoRegistro = 1
+                                        AND (@texto IS NULL
+                                             OR per.DNI LIKE @texto
+                                             OR per.Nombre LIKE @texto
+                                             OR per.Apellido LIKE @texto)
+                                GROUP BY per.DNI, per.Apellido, per.Nombre, per.Sexo, loc.NombreLocalidad, per.Telefono
+                                HAVING (@desde IS NULL OR MAX(CAST(t.Fecha AS DATETIME) + CAST(t.Hora AS DATETIME)) >= @desde)
+                                   AND (@hasta IS NULL OR MAX(CAST(t.Fecha AS DATETIME) + CAST(t.Hora AS DATETIME)) <  @hasta)
+                                ORDER BY UltimoTurno DESC;";
+
+            string filtroTexto = string.IsNullOrWhiteSpace(texto) ? null : "%" + texto.Trim() + "%";
+
+            return AccesoDatos.Listar(sql, dr => new MisPacienteListado
+            {
+                DNI = dr["DNI"].ToString(),
+                Paciente = dr["Paciente"].ToString(),
+                Sexo = dr["Sexo"].ToString(),
+                Localidad = dr["Localidad"].ToString(),
+                Telefono = dr["Telefono"].ToString(),
+                UltimoTurno = Convert.ToDateTime(dr["UltimoTurno"])
+            },
+            new SqlParameter("@legajo", SqlDbType.VarChar, 10) { Value = legajo.Trim() },
+            new SqlParameter("@texto", SqlDbType.VarChar, 150) { Value = (object)filtroTexto ?? DBNull.Value },
+            new SqlParameter("@desde", SqlDbType.DateTime) { Value = (object)desde?.Date ?? DBNull.Value },
+            new SqlParameter("@hasta", SqlDbType.DateTime) { Value = (object)hasta?.Date ?? DBNull.Value });
         }
     }
 }

@@ -31,27 +31,28 @@
         <div class="filtros">
             <div class="fila">
                 <div class="campo">
-                    <asp:Label ID="lblBuscar" runat="server" AssociatedControlID="txtBuscar" Text="Buscar" />
+                    <asp:Label ID="lblBuscar" runat="server" Text="Buscar" />
                     <asp:TextBox ID="txtBuscar" runat="server" placeholder="DNI, nombre, apellido o correo..." />
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblProvincia" runat="server" AssociatedControlID="ddlProvincia" Text="Provincia" />
+                    <asp:Label ID="lblProvincia" runat="server" Text="Provincia" />
                     <asp:DropDownList ID="ddlProvincia" runat="server" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="ddlProvincia_SelectedIndexChanged">
                         <asp:ListItem Text="Todas" Value="" />
                     </asp:DropDownList>
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblLocalidad" runat="server" AssociatedControlID="ddlLocalidad" Text="Localidad" />
+                    <asp:Label ID="lblLocalidad" runat="server" Text="Localidad" />
                     <asp:DropDownList ID="ddlLocalidad" runat="server" AppendDataBoundItems="true">
                         <asp:ListItem Text="Todas" Value="" />
                     </asp:DropDownList>
                 </div>
                 <div class="campo">
-                    <asp:Label ID="lblSexo" runat="server" AssociatedControlID="ddlSexo" Text="Sexo" />
+                    <asp:Label ID="lblSexo" runat="server" Text="Sexo" />
                     <asp:DropDownList ID="ddlSexo" runat="server">
                         <asp:ListItem Text="Todos" Value="" />
                         <asp:ListItem Text="Femenino" Value="Femenino" />
-                        <asp:ListItem Text="Masculino" Value="Masculino" />
+                        <asp:ListItem Text="Masculino" Value="Masculino" />              
+                        <asp:ListItem Text="No binario / X" Value="No Binario" />
                         <asp:ListItem Text="Otro" Value="Otro" />
                     </asp:DropDownList>
                 </div>

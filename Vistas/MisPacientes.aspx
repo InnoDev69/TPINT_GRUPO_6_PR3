@@ -56,7 +56,6 @@
                     <asp:BoundField DataField="Sexo" HeaderText="Sexo" />
                     <asp:BoundField DataField="Localidad" HeaderText="Localidad" />
                     <asp:BoundField DataField="Telefono" HeaderText="Teléfono" />
-                    <asp:BoundField DataField="CantidadTurnos" HeaderText="Turnos" />
                     <asp:TemplateField HeaderText="Último turno">
                         <ItemTemplate><%# ((DateTime)Eval("UltimoTurno")).ToString("dd/MM/yyyy HH:mm") %></ItemTemplate>
                     </asp:TemplateField>

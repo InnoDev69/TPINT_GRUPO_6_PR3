@@ -13,6 +13,7 @@ namespace Negocio
         // Mismas reglas que MedicoNegocio, para que paciente y medico validen igual.
         private static readonly Regex RxTelefono = new Regex(@"^[0-9+()\-\s]{6,30}$");
         private static readonly Regex RxEmail = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+        private static readonly Regex RxNombre = new Regex(@"^[\p{L}][\p{L} '.\-]*$");
 
         public int getCantidadRegistros()
         {
@@ -39,6 +40,7 @@ namespace Negocio
             {
                 case "Femenino": return "F";
                 case "Masculino": return "M";
+                case "No Binario": return "X";
                 case "Otro": return "O";
                 default: return null;
             }
@@ -133,14 +135,14 @@ namespace Negocio
                 throw new ArgumentException("El DNI debe ser un número de 7 u 8 dígitos.", nameof(persona));
             }
 
-            if (string.IsNullOrWhiteSpace(persona.Nombre))
+            if (string.IsNullOrWhiteSpace(persona.Nombre) || persona.Nombre.Trim().Length > 50 || !RxNombre.IsMatch(persona.Nombre.Trim()))
             {
-                throw new ArgumentException("Ingrese el nombre.", nameof(persona));
+                throw new ArgumentException("Ingrese un nombre válido (solo letras).", nameof(persona));
             }
 
-            if (string.IsNullOrWhiteSpace(persona.Apellido))
+            if (string.IsNullOrWhiteSpace(persona.Apellido) || persona.Apellido.Trim().Length > 50 || !RxNombre.IsMatch(persona.Apellido.Trim()))
             {
-                throw new ArgumentException("Ingrese el apellido.", nameof(persona));
+                throw new ArgumentException("Ingrese un apellido válido (solo letras).", nameof(persona));
             }
 
             if (persona.Sexo != 'F' && persona.Sexo != 'M' && persona.Sexo != 'O' && persona.Sexo != 'X')
@@ -178,5 +180,42 @@ namespace Negocio
                 throw new ArgumentException("Ingrese un correo electrónico válido.", nameof(persona));
             }
         }
+
+        public int ObtenerCantidadPorMedico(string legajo)
+        {
+            if (string.IsNullOrWhiteSpace(legajo))
+            {
+                return 0;
+            }
+
+            return dao.ObtenerCantidadPorMedico(legajo);
+        }
+
+        public List<MisPacienteListado> ListarPorMedico(string legajo, string texto, string ultimoTurno)
+        {
+            if (string.IsNullOrWhiteSpace(legajo))
+            {
+                return new List<MisPacienteListado>();
+            }
+
+            DateTime? desde = null;
+            DateTime? hasta = null;
+            DateTime primeroDelMes = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+            switch (ultimoTurno)
+            {
+                case "ESTE":
+                    desde = primeroDelMes;
+                    hasta = primeroDelMes.AddMonths(1);
+                    break;
+                case "ANTERIOR":
+                    desde = primeroDelMes.AddMonths(-1);
+                    hasta = primeroDelMes;
+                    break;
+            }
+
+            return dao.ListarPorMedico(legajo, texto, desde, hasta);
+        }
+
     }
 }

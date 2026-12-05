@@ -201,22 +201,43 @@ namespace Vistas
                 return;
             }
 
+            string legajo = ddlMedico.SelectedValue;
             DateTime.TryParse(txtFecha.Text, out DateTime fecha);
+            TimeSpan horaSeleccionada = TimeSpan.Parse(ddlHorario.SelectedValue, CultureInfo.InvariantCulture);
+
+            if (fecha.Date == DateTime.Today && horaSeleccionada < DateTime.Now.TimeOfDay)
+            {
+                lblAvisoError.Text = "No se puede asignar un horario que ya pasó para el día de hoy.";
+                pnlAvisoError.Visible = true;
+                ActualizarHorariosYAgenda();
+                return;
+            }
+
+            TurnoNegocio negocio = new TurnoNegocio();
+            List<FranjaHoraria> agenda = negocio.ObtenerAgendaDia(legajo, fecha);
+
+            bool horarioDisponible = agenda.Exists(f => f.Disponible && f.Hora == horaSeleccionada);
+
+            if (!horarioDisponible)
+            {
+                lblAvisoError.Text = "El horario seleccionado ya no está disponible para esa fecha.";
+                pnlAvisoError.Visible = true;
+                ActualizarHorariosYAgenda();
+                return;
+            }
 
             Turno turno = new Turno
             {
-                Legajo = ddlMedico.SelectedValue,
+                Legajo = legajo,
                 IdEspecialidad = Convert.ToInt32(ddlEspecialidad.SelectedValue),
                 IdPaciente = Convert.ToInt32(ddlPaciente.SelectedValue),
                 Fecha = fecha,
-                Hora = TimeSpan.Parse(ddlHorario.SelectedValue, CultureInfo.InvariantCulture)
+                Hora = horaSeleccionada
             };
 
             try
             {
-                TurnoNegocio negocio = new TurnoNegocio();
                 negocio.Alta(turno);
-
                 pnlAvisoOk.Visible = true;
                 ClearForm();
             }
