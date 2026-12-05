@@ -123,6 +123,12 @@ namespace Negocio
             {
                 throw new ArgumentException("La fecha del turno no puede ser anterior a hoy.", nameof(turno));
             }
+
+            // Para el dia de hoy tampoco se puede asignar un horario que ya paso
+            if (turno.Fecha.Date == DateTime.Today && turno.Hora < DateTime.Now.TimeOfDay)
+            {
+                throw new ArgumentException("No se puede asignar un horario que ya pasó para el día de hoy.", nameof(turno));
+            }
         }
 
         // idEspecialidad en 0 = informe de todas las especialidades juntas

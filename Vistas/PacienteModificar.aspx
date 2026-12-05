@@ -76,7 +76,7 @@
                     <asp:DropDownList ID="ddlSexo" runat="server">
                         <asp:ListItem Text="Femenino" Value="F" />
                         <asp:ListItem Text="Masculino" Value="M" />                        
-                        <asp:ListItem Text="No binario / X" Value="No Binario" />
+                        <asp:ListItem Text="No binario / X" Value="X" />
                         <asp:ListItem Text="Otro" Value="O" />                        
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvSexo" runat="server" ControlToValidate="ddlSexo"
