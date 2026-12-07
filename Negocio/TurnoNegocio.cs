@@ -9,6 +9,8 @@ namespace Negocio
     public class TurnoNegocio
     {
         private readonly TurnoDatos dao = new TurnoDatos();
+        private readonly MedicoDatos medicoDao = new MedicoDatos();
+        private readonly PacienteDatos pacienteDao = new PacienteDatos();
 
         public int ObtenerCantidadTurnos()
         {
@@ -87,6 +89,16 @@ namespace Negocio
                 throw new ArgumentException("El horario seleccionado ya no está disponible. Elija otro.", nameof(turno));
             }
 
+            MedicoEdicion medico = medicoDao.ObtenerPorLegajo(turno.Legajo);
+            if(medico == null)
+            {
+                throw new ArgumentException("El medico seleccionado no existe o se encunetra inactivo.", nameof(turno));
+            }
+            if(medico.IdEspecialidad != turno.IdEspecialidad)
+            {
+                throw new ArgumentException("El medico seleccionado no pertenece a la especialidad seleccionada.", nameof(turno));
+            }
+
             try
             {
                 return dao.Alta(turno);
@@ -99,6 +111,7 @@ namespace Negocio
 
         private void ValidarTurno(Turno turno)
         {
+
             if (turno == null)
             {
                 throw new ArgumentNullException(nameof(turno));
@@ -177,7 +190,7 @@ namespace Negocio
 
             if(turno.Fecha.Date > DateTime.Today)
             {
-                throw new ArgumentException("No se puede registrat una asistencia para un turno que aún no ha ocurrido.");
+                throw new ArgumentException("No se puede registrar una asistencia para un turno que aún no ha ocurrido.");
             }
 
             string obsFinal = idEstadoTurno == 2 ? observacion.Trim() : null;

@@ -101,6 +101,9 @@ namespace Vistas
 
         private void PintarAsistencia(InformeAsistencia informe)
         {
+            int totalCerrados = informe.CantidadPresentes + informe.CantidadAusentes;
+            pnlSinCerrados.Visible = totalCerrados == 0;
+
             CultureInfo esAr = CultureInfo.GetCultureInfo("es-AR");
 
             lblPctPresentes.Text = informe.PorcentajePresentes.ToString("0.0", esAr) + "%";

@@ -43,14 +43,23 @@
                     <div class="campo">
                         <label>DNI <span class="req">*</span></label>
                         <asp:TextBox ID="txtDni" runat="server" MaxLength="10" />
+                        <asp:RequiredFieldValidator ID="rfvDni" runat="server" ControlToValidate="txtDni"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo"
+                         ErrorMessage="Ingrese el DNI." />
                     </div>
                     <div class="campo">
                         <label>Nombre <span class="req">*</span></label>
                         <asp:TextBox ID="txtNombre" runat="server" MaxLength="50" />
+                        <asp:RequiredFieldValidator ID="rfvNombre" runat="server" ControlToValidate="txtNombre"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo"
+                         ErrorMessage="Ingrese el nombre." />
                     </div>
                     <div class="campo">
                         <label>Apellido <span class="req">*</span></label>
                         <asp:TextBox ID="txtApellido" runat="server" MaxLength="50" />
+                        <asp:RequiredFieldValidator ID="rfvApellido" runat="server" ControlToValidate="txtApellido"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo"
+                         ErrorMessage="Ingrese el apellido." />
                     </div>
                 </div>
 
@@ -77,6 +86,9 @@
                     <div class="campo">
                         <label>Fecha de nacimiento <span class="req">*</span></label>
                         <asp:TextBox ID="txtFechaNacimiento" runat="server" TextMode="Date" />
+                        <asp:RequiredFieldValidator ID="rfvFechaNacimiento" runat="server" ControlToValidate="txtFechaNacimiento"
+                        ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo"
+                        ErrorMessage="Ingrese la fecha de nacimiento." />
                     </div>
                     <div class="campo">
                         <label>Especialidad <span class="req">*</span></label>
@@ -160,7 +172,7 @@
 
                 <div class="botones">
                     <asp:LinkButton ID="btnGuardar" runat="server" CssClass="btn btn-primario"
-                        OnClick="btnGuardar_Click">Guardar cambios</asp:LinkButton>
+                     ValidationGroup="medicoModificar" OnClick="btnGuardar_Click">Guardar cambios</asp:LinkButton>
                     <a class="btn btn-secundario" href="Medicos.aspx">Cancelar</a>
                 </div>
             </div>

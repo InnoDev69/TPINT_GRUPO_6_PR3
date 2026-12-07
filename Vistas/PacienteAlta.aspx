@@ -118,8 +118,8 @@
                 </div>
                 <div class="campo">
                     <asp:Label ID="lblLocalidad" runat="server">Localidad <span class="req">*</span></asp:Label>
-                    <asp:DropDownList ID="ddlLocalidad" runat="server">
-                        <asp:ListItem Text="Seleccione..." Value="0" />
+                    <asp:DropDownList ID="ddlLocalidad" runat="server" AppendDataBoundItems="true">
+                    <asp:ListItem Text="Seleccione una localidad" Value="" />
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvLocalidad" runat="server" ControlToValidate="ddlLocalidad"
                         InitialValue="" ValidationGroup="paciente" Display="Dynamic" CssClass="error-campo"

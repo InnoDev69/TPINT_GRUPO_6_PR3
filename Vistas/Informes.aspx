@@ -55,6 +55,9 @@
                 <asp:Label ID="lblRangoAsistencia" runat="server" CssClass="nota" />
             </div>
             <div class="tarjeta-cuerpo">
+                <asp:Panel ID="pnlSinCerrados" runat="server" CssClass="aviso" Visible="false" Style="margin-bottom: 16px;">
+              <div>No hay turnos cerrados en el período seleccionado para calcular porcentajes de asistencia.</div>
+             </asp:Panel>
                 <div class="torta">
                     <div id="circuloAsistencia" runat="server" class="circulo">
                         <div class="centro">

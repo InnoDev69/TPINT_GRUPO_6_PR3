@@ -100,22 +100,23 @@ namespace Vistas
                 return;
             }
 
-            Persona persona = new Persona
-            {
-                DNI = dni,
-                Nombre = txtNombre.Text.Trim(),
-                Apellido = txtApellido.Text.Trim(),
-                Sexo = Convert.ToChar(ddlSexo.SelectedValue),
-                Nacionalidad = ddlNacionalidad.SelectedValue,
-                FechaNacimiento = Convert.ToDateTime(txtFechaNacimiento.Text),
-                Direccion = txtDireccion.Text.Trim(),
-                IdLocalidad = Convert.ToInt32(ddlLocalidad.SelectedValue),
-                Email = txtEmail.Text.Trim(),
-                Telefono = txtTelefono.Text.Trim()
-            };
+           
 
             try
             {
+                Persona persona = new Persona
+                {
+                    DNI = dni,
+                    Nombre = txtNombre.Text.Trim(),
+                    Apellido = txtApellido.Text.Trim(),
+                    Sexo = Convert.ToChar(ddlSexo.SelectedValue),
+                    Nacionalidad = ddlNacionalidad.SelectedValue,
+                    FechaNacimiento = Convert.ToDateTime(txtFechaNacimiento.Text),
+                    Direccion = txtDireccion.Text.Trim(),
+                    IdLocalidad = Convert.ToInt32(ddlLocalidad.SelectedValue),
+                    Email = txtEmail.Text.Trim(),
+                    Telefono = txtTelefono.Text.Trim()
+                };
                 PacienteNegocio negocio = new PacienteNegocio();
                 negocio.Modificar(persona);
 

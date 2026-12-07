@@ -107,6 +107,12 @@ namespace Vistas
         {
             lblError.Visible = false;
 
+            Page.Validate("medico");
+            if (!Page.IsValid)
+            {
+                return;
+            }
+
             try
             {
                 char sexo = string.IsNullOrEmpty(ddlSexo.SelectedValue) ? '\0' : ddlSexo.SelectedValue[0];
