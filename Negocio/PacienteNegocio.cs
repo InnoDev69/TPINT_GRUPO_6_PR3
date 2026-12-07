@@ -11,7 +11,7 @@ namespace Negocio
         private PacienteDatos dao = new PacienteDatos();
 
         // Mismas reglas que MedicoNegocio, para que paciente y medico validen igual.
-        private static readonly Regex RxTelefono = new Regex(@"^[0-9+()\-\s]{6,30}$");
+        private static readonly Regex RxTelefono = new Regex(@"^[0-9+()\- ]{6,30}$");
         private static readonly Regex RxEmail = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
         private static readonly Regex RxNombre = new Regex(@"^[\p{L}][\p{L} '.\-]*$");
 

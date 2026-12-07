@@ -77,7 +77,7 @@ namespace Vistas
             gvMedicos.DataSource = lista;
             gvMedicos.DataBind();
 
-            lblResumen.Text = "Mostrando " + lista.Count + " de " + lista.Count + " registros";
+            lblResumen.Text = lista.Count == 1 ? "1 registro" : lista.Count + " registros";
         }
 
         protected void gvMedicos_RowCommand(object sender, GridViewCommandEventArgs e)

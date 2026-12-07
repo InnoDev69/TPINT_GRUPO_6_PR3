@@ -98,6 +98,13 @@ namespace Datos
                        AND m.EstadoRegistro = 1
                        AND u.EstadoRegistro = 1;";
 
+            const string sqlTurnos = @"
+                UPDATE Turnos
+                SET    EstadoRegistro = 0
+                WHERE  Legajo = @legajo
+                       AND IdEstadoTurno = 1
+                       AND EstadoRegistro = 1;";
+
             const string sqlMedico = "UPDATE Medicos SET EstadoRegistro = 0 WHERE Legajo = @legajo AND EstadoRegistro = 1;";
 
             using (SqlConnection cn = new Vistas.Datos.ConexionBD().ObtenerConexion())
@@ -110,6 +117,12 @@ namespace Datos
                     {
                         // Primero el usuario: el JOIN necesita que el medico todavia este activo.
                         using (SqlCommand cmd = new SqlCommand(sqlUsuario, cn, tx))
+                        {
+                            cmd.Parameters.Add("@legajo", SqlDbType.VarChar, 10).Value = legajo.Trim();
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(sqlTurnos, cn, tx))
                         {
                             cmd.Parameters.Add("@legajo", SqlDbType.VarChar, 10).Value = legajo.Trim();
                             cmd.ExecuteNonQuery();
@@ -622,6 +635,34 @@ namespace Datos
             return Convert.ToInt32(AccesoDatos.Escalar(sql,
                 new SqlParameter("@usuario", SqlDbType.VarChar, 50) { Value = nombreUsuario.Trim() },
                 new SqlParameter("@idPersona", SqlDbType.Int) { Value = idPersonaExcluir })) > 0;
+        }
+
+        public int ContarTurnosPendientes(string legajo)
+        {
+            const string sql = @"SELECT COUNT(*)
+                                 FROM   Turnos
+                                 WHERE  Legajo = @legajo
+                                        AND IdEstadoTurno = 1
+                                        AND EstadoRegistro = 1;";
+
+            return Convert.ToInt32(AccesoDatos.Escalar(sql, new SqlParameter("@legajo", legajo.Trim())));
+        }
+
+        public List<Turno> ObtenerTurnosPendientes(string legajo)
+        {
+            const string sql = @"SELECT Fecha, Hora
+                                 FROM   Turnos
+                                 WHERE  Legajo = @legajo
+                                        AND IdEstadoTurno = 1
+                                        AND EstadoRegistro = 1;";
+
+            return AccesoDatos.Listar(sql,
+                dr => new Turno
+                {
+                    Fecha = Convert.ToDateTime(dr["Fecha"]),
+                    Hora = (TimeSpan)dr["Hora"]
+                },
+                new SqlParameter("@legajo", legajo.Trim()));
         }
     }
 }

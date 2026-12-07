@@ -70,7 +70,7 @@ namespace Vistas
             gvMisPacientes.DataSource = lista;
             gvMisPacientes.DataBind();
 
-            lblResumen.Text = "Mostrando " + lista.Count + " de " + lista.Count + " registros";
+            lblResumen.Text = lista.Count == 1 ? "1 registro" : lista.Count + " registros";
         }
     }
 }

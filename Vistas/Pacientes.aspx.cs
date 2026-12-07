@@ -84,7 +84,7 @@ namespace Vistas
             gvPacientes.DataSource = lista;
             gvPacientes.DataBind();
 
-            lblResumen.Text = "Mostrando " + lista.Count + " de " + lista.Count + " registros";
+            lblResumen.Text = lista.Count == 1 ? "1 registro" : lista.Count + " registros";
         }
 
         protected void gvPacientes_RowCommand(object sender, GridViewCommandEventArgs e)

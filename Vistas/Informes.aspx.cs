@@ -106,15 +106,25 @@ namespace Vistas
 
             CultureInfo esAr = CultureInfo.GetCultureInfo("es-AR");
 
-            lblPctPresentes.Text = informe.PorcentajePresentes.ToString("0.0", esAr) + "%";
-            lblCantPresentes.Text = informe.CantidadPresentes.ToString();
-            lblPctPresentesFila.Text = informe.PorcentajePresentes.ToString("0.0", esAr) + "%";
-            lblCantAusentes.Text = informe.CantidadAusentes.ToString();
-            lblPctAusentesFila.Text = informe.PorcentajeAusentes.ToString("0.0", esAr) + "%";
-            lblTotalCerrados.Text = (informe.CantidadPresentes + informe.CantidadAusentes).ToString();
+            string pctPresentes = totalCerrados == 0 ? "-" : informe.PorcentajePresentes.ToString("0.0", esAr) + "%";
+            string pctAusentes = totalCerrados == 0 ? "-" : informe.PorcentajeAusentes.ToString("0.0", esAr) + "%";
 
-            string porcentaje = informe.PorcentajePresentes.ToString(CultureInfo.InvariantCulture);
-            circuloAsistencia.Style["background"] = "conic-gradient(var(--verde) 0 " + porcentaje + "%, var(--rojo) 0 100%)";
+            lblPctPresentes.Text = pctPresentes;
+            lblCantPresentes.Text = informe.CantidadPresentes.ToString();
+            lblPctPresentesFila.Text = pctPresentes;
+            lblCantAusentes.Text = informe.CantidadAusentes.ToString();
+            lblPctAusentesFila.Text = pctAusentes;
+            lblTotalCerrados.Text = totalCerrados.ToString();
+
+            if (totalCerrados == 0)
+            {
+                circuloAsistencia.Style["background"] = "#e5e7eb";
+            }
+            else
+            {
+                string porcentaje = informe.PorcentajePresentes.ToString(CultureInfo.InvariantCulture);
+                circuloAsistencia.Style["background"] = "conic-gradient(var(--verde) 0 " + porcentaje + "%, var(--rojo) 0 100%)";
+            }
         }
 
         private void CargarDetalle(TurnoNegocio negocio, DateTime desde, DateTime hasta, int idEspecialidad)
@@ -130,7 +140,7 @@ namespace Vistas
             gvDetalle.DataSource = detalle;
             gvDetalle.DataBind();
 
-            lblResumenDetalle.Text = "Mostrando " + detalle.Count + " de " + detalle.Count + " registros";
+            lblResumenDetalle.Text = detalle.Count == 1 ? "1 registro" : detalle.Count + " registros";
         }
     }
 }

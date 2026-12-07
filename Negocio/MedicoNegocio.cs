@@ -162,6 +162,11 @@ namespace Negocio
                 throw new ArgumentException("Seleccione la especialidad.");
             }
 
+            if (medico.IdEspecialidad != actual.IdEspecialidad && dao.ContarTurnosPendientes(medico.Legajo) > 0)
+            {
+                throw new ArgumentException("No se puede cambiar la especialidad: el médico tiene turnos pendientes.");
+            }
+
             bool actualizarClave = !string.IsNullOrWhiteSpace(usuario.Clave);
 
             if (!actualizarClave && !string.IsNullOrWhiteSpace(repetirClave))
@@ -182,6 +187,13 @@ namespace Negocio
             if (dao.ExisteNombreUsuario(usuario.NombreUsuario, actual.IdPersona))
             {
                 throw new ArgumentException("Ya existe un usuario con ese nombre. Elija otro.");
+            }
+
+            List<Turno> pendientes = dao.ObtenerTurnosPendientes(medico.Legajo);
+
+            if (pendientes.Any(t => !EstaEnHorarioAtencion(t, dias, horaDesde, horaHasta, horaDesdeTarde, horaHastaTarde)))
+            {
+                throw new ArgumentException("No se puede guardar el horario: el médico tiene turnos pendientes fuera de los nuevos días u horarios de atención.");
             }
 
             try
@@ -323,6 +335,21 @@ namespace Negocio
                     throw new ArgumentException("El horario de tarde debe empezar después de que termina el de mañana.");
                 }
             }
+        }
+
+        private static bool EstaEnHorarioAtencion(Turno t, List<int> dias, TimeSpan horaDesde, TimeSpan horaHasta,
+            TimeSpan? horaDesdeTarde, TimeSpan? horaHastaTarde)
+        {
+            if (!dias.Contains((int)t.Fecha.DayOfWeek))
+            {
+                return false;
+            }
+
+            bool enManiana = t.Hora >= horaDesde && t.Hora < horaHasta;
+            bool enTarde = horaDesdeTarde.HasValue && horaHastaTarde.HasValue
+                && t.Hora >= horaDesdeTarde.Value && t.Hora < horaHastaTarde.Value;
+
+            return enManiana || enTarde;
         }
     }
 }

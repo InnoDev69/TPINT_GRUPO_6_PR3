@@ -83,20 +83,65 @@ namespace Datos
                 Correo = dr["Correo"].ToString()
             }, parametros.ToArray());
         }
+        public bool ExistePacienteActivo(int idPaciente)
+        {
+            const string sql = "SELECT COUNT(*) FROM Pacientes WHERE IdPaciente = @idPaciente AND EstadoRegistro = 1;";
+            int cantidad = Convert.ToInt32(AccesoDatos.Escalar(sql, new SqlParameter("@idPaciente", idPaciente)));
+            return cantidad > 0;
+        }
+
         public int DarDeBaja(string dni)
         {
-            const string query = @"
-            UPDATE pac
-            SET pac.EstadoRegistro = 0
-            FROM Pacientes pac
-            INNER JOIN Personas per ON per.IdPersona = pac.IdPersona
-            WHERE per.DNI = @dni
-              AND pac.EstadoRegistro = 1;";
+            const string sqlTurnos = @"
+                UPDATE t
+                SET    t.EstadoRegistro = 0
+                FROM   Turnos t
+                       INNER JOIN Pacientes pac ON pac.IdPaciente = t.IdPaciente
+                       INNER JOIN Personas per ON per.IdPersona = pac.IdPersona
+                WHERE  per.DNI = @dni
+                       AND pac.EstadoRegistro = 1
+                       AND t.IdEstadoTurno = 1
+                       AND t.EstadoRegistro = 1;";
 
-            return AccesoDatos.Ejecutar(
-                query,
-                new SqlParameter("@dni", dni.Trim())
-            );
+            const string sqlPaciente = @"
+                UPDATE pac
+                SET    pac.EstadoRegistro = 0
+                FROM   Pacientes pac
+                       INNER JOIN Personas per ON per.IdPersona = pac.IdPersona
+                WHERE  per.DNI = @dni
+                       AND pac.EstadoRegistro = 1;";
+
+            using (SqlConnection cn = new Vistas.Datos.ConexionBD().ObtenerConexion())
+            {
+                cn.Open();
+
+                using (SqlTransaction tx = cn.BeginTransaction())
+                {
+                    try
+                    {
+                        using (SqlCommand cmd = new SqlCommand(sqlTurnos, cn, tx))
+                        {
+                            cmd.Parameters.Add(new SqlParameter("@dni", dni.Trim()));
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        int pacientes;
+                        using (SqlCommand cmd = new SqlCommand(sqlPaciente, cn, tx))
+                        {
+                            cmd.Parameters.Add(new SqlParameter("@dni", dni.Trim()));
+                            pacientes = cmd.ExecuteNonQuery();
+                        }
+
+                        tx.Commit();
+                        return pacientes;
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
         }
 
         public Persona ObtenerPorDni(string dni)
@@ -309,8 +354,12 @@ namespace Datos
             const string sql = @"SELECT COUNT(DISTINCT t.IdPaciente)
                                 FROM   Turnos t
                                        INNER JOIN Medicos m ON m.Legajo = t.Legajo
+                                       INNER JOIN Pacientes pac ON pac.IdPaciente = t.IdPaciente
+                                       INNER JOIN Personas per ON per.IdPersona = pac.IdPersona
                                 WHERE  m.Legajo = @legajo
-                                       AND t.EstadoRegistro = 1;";
+                                       AND t.EstadoRegistro = 1
+                                       AND pac.EstadoRegistro = 1
+                                       AND per.EstadoRegistro = 1;";
             return Convert.ToInt32(AccesoDatos.Escalar(sql, new SqlParameter("@legajo", legajo.Trim())));
         }
         public List<MisPacienteListado> ListarPorMedico(string legajo, string texto, DateTime? desde, DateTime? hasta)

@@ -93,6 +93,8 @@
                     <div class="campo">
                         <label>Especialidad <span class="req">*</span></label>
                         <asp:DropDownList ID="ddlEspecialidad" runat="server" />
+                        <asp:RequiredFieldValidator ID="rfvEspecialidad" runat="server" ControlToValidate="ddlEspecialidad" InitialValue=""
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo" ErrorMessage="Seleccione la especialidad." />
                     </div>
                 </div>
 
@@ -105,14 +107,23 @@
                     <div class="campo">
                         <label>Localidad <span class="req">*</span></label>
                         <asp:DropDownList ID="ddlLocalidad" runat="server" />
+                        <asp:RequiredFieldValidator ID="rfvLocalidad" runat="server" ControlToValidate="ddlLocalidad" InitialValue="0"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo" ErrorMessage="Seleccione la localidad." />
                     </div>
                     <div class="campo">
                         <label>Dirección <span class="req">*</span></label>
                         <asp:TextBox ID="txtDireccion" runat="server" MaxLength="120" />
+                        <asp:RequiredFieldValidator ID="rfvDireccion" runat="server" ControlToValidate="txtDireccion"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo" ErrorMessage="Ingrese la dirección." />
                     </div>
                     <div class="campo">
                         <label>Teléfono <span class="req">*</span></label>
                         <asp:TextBox ID="txtTelefono" runat="server" TextMode="Phone" MaxLength="30" />
+                        <asp:RequiredFieldValidator ID="rfvTelefono" runat="server" ControlToValidate="txtTelefono"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo" ErrorMessage="Ingrese el teléfono." />
+                        <asp:RegularExpressionValidator ID="revTelefono" runat="server" ControlToValidate="txtTelefono"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo"
+                         ValidationExpression="^[0-9+()\-\s]{6,30}$" ErrorMessage="Ingrese un teléfono válido." />
                     </div>
                 </div>
 
@@ -120,10 +131,17 @@
                     <div class="campo">
                         <label>Correo electrónico <span class="req">*</span></label>
                         <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" MaxLength="120" />
+                        <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo" ErrorMessage="Ingrese el correo electrónico." />
+                        <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtEmail"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo"
+                         ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" ErrorMessage="Ingrese un correo electrónico válido." />
                     </div>
                     <div class="campo">
                         <label>Usuario del sistema <span class="req">*</span></label>
                         <asp:TextBox ID="txtUsuario" runat="server" MaxLength="50" />
+                        <asp:RequiredFieldValidator ID="rfvUsuario" runat="server" ControlToValidate="txtUsuario"
+                         ValidationGroup="medicoModificar" Display="Dynamic" CssClass="error-campo" ErrorMessage="Ingrese el usuario." />
                     </div>
                     <div class="campo">
                         <label>Nueva contraseña</label>

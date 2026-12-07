@@ -132,6 +132,11 @@ namespace Negocio
                 throw new ArgumentException("Seleccione un paciente.", nameof(turno));
             }
 
+            if (!pacienteDao.ExistePacienteActivo(turno.IdPaciente))
+            {
+                throw new ArgumentException("El paciente seleccionado no existe o está inactivo.", nameof(turno));
+            }
+
             if (turno.Fecha.Date < DateTime.Today)
             {
                 throw new ArgumentException("La fecha del turno no puede ser anterior a hoy.", nameof(turno));
