@@ -19,8 +19,9 @@ namespace Vistas
         }
 
         protected void ddlProvincia_SelectedIndexChanged(object sender, EventArgs e)
-        {            
-            CargarLocalidades(Convert.ToInt32(ddlProvincia.SelectedValue));
+        {
+            int.TryParse(ddlProvincia.SelectedValue, out int idProvincia);
+            CargarLocalidades(idProvincia);
         }
 
         protected void btnBuscar_Click(object sender, EventArgs e)

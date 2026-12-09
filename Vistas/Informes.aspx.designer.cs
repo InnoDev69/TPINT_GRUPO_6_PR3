@@ -203,6 +203,5 @@ namespace Vistas
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblResumenDetalle;
 
-        protected global::System.Web.UI.WebControls.Panel pnlSinCerrados;
     }
 }

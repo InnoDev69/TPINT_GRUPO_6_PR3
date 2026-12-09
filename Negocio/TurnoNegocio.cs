@@ -36,6 +36,17 @@ namespace Negocio
                 return false;
             }
 
+            Turno turno = dao.ObtenerPorId(id);
+            if (turno == null)
+            {
+                return false;
+            }
+
+            if (turno.IdEstadoTurno != 1)
+            {
+                throw new ArgumentException("Solo se pueden dar de baja turnos en estado Pendiente.");
+            }
+
             return dao.BajaLogica(id) > 0;
         }
 

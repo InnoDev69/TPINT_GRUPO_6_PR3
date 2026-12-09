@@ -29,7 +29,13 @@ namespace Datos
                         loc.NombreLocalidad AS Localidad,
                         prov.NombreProvincia AS Provincia,
                         ISNULL(dias.Dias, '-') AS DiasAtencion,
-                        ISNULL(horarios.Horarios, '-') AS Horario
+                        ISNULL(horarios.Horarios, '-') AS Horario,
+                        CASE per.Sexo
+                            WHEN 'M' THEN 'Masculino'
+                            WHEN 'F' THEN 'Femenino'
+                            WHEN 'X' THEN 'No Binario'
+                            ELSE 'Otro'
+                        END AS Sexo 
                 FROM    Medicos m
                         INNER JOIN Personas per        ON per.IdPersona = m.IdPersona
                         INNER JOIN Especialidades esp  ON esp.IdEspecialidad = m.IdEspecialidad
@@ -80,7 +86,8 @@ namespace Datos
                 Localidad = dr["Localidad"].ToString(),
                 Provincia = dr["Provincia"].ToString(),
                 DiasAtencion = dr["DiasAtencion"].ToString(),
-                Horario = dr["Horario"].ToString()
+                Horario = dr["Horario"].ToString(),
+                Sexo = dr["Sexo"].ToString()
             }, parametros.ToArray());
         }
 

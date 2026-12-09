@@ -14,5 +14,6 @@ namespace Entidades
         public string Provincia { get; set; }
         public string DiasAtencion { get; set; }
         public string Horario { get; set; }
+        public string Sexo { get; set; }
     }
 }
