@@ -335,6 +335,7 @@ namespace Datos
                                     Observacion = @Observacion
                                  WHERE IdTurno = @IdTurno
                                    AND Legajo = @Legajo
+                                   AND IdEstadoTurno = 1
                                    AND EstadoRegistro = 1;";
 
             return AccesoDatos.Ejecutar(consulta,

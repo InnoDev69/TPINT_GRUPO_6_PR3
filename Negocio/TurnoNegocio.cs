@@ -85,10 +85,6 @@ namespace Negocio
             return dao.ObtenerHorariosDisponibles(legajo, fecha);
         }
 
-        // Alta de turno: valida los datos basicos y que el horario elegido siga libre
-        // (puede haber cambiado entre que se cargo la pantalla y el click en Guardar)
-        // El UNIQUE INDEX filtrado de Turnos la ultima "verificacion" ante dos
-        // usuarios pidiendo el mismo horario al mismo tiempo
         public int Alta(Turno turno)
         {
             ValidarTurno(turno);
@@ -103,7 +99,7 @@ namespace Negocio
             MedicoEdicion medico = medicoDao.ObtenerPorLegajo(turno.Legajo);
             if(medico == null)
             {
-                throw new ArgumentException("El medico seleccionado no existe o se encunetra inactivo.", nameof(turno));
+                throw new ArgumentException("El medico seleccionado no existe o se encuentra inactivo.", nameof(turno));
             }
             if(medico.IdEspecialidad != turno.IdEspecialidad)
             {
@@ -204,7 +200,17 @@ namespace Negocio
                 return false;
             }
 
+            if (turno.IdEstadoTurno != 1)
+            {
+                throw new ArgumentException("El turno ya tiene la asistencia registrada.");
+            }
+
             if(turno.Fecha.Date > DateTime.Today)
+            {
+                throw new ArgumentException("No se puede registrar una asistencia para un turno que aún no ha ocurrido.");
+            }
+
+            if (turno.Fecha.Date == DateTime.Today && turno.Hora > DateTime.Now.TimeOfDay)
             {
                 throw new ArgumentException("No se puede registrar una asistencia para un turno que aún no ha ocurrido.");
             }

@@ -650,7 +650,8 @@ namespace Datos
                                  FROM   Turnos
                                  WHERE  Legajo = @legajo
                                         AND IdEstadoTurno = 1
-                                        AND EstadoRegistro = 1;";
+                                        AND EstadoRegistro = 1
+                                        AND Fecha >= CAST(GETDATE() AS date);";
 
             return Convert.ToInt32(AccesoDatos.Escalar(sql, new SqlParameter("@legajo", legajo.Trim())));
         }
@@ -661,7 +662,8 @@ namespace Datos
                                  FROM   Turnos
                                  WHERE  Legajo = @legajo
                                         AND IdEstadoTurno = 1
-                                        AND EstadoRegistro = 1;";
+                                        AND EstadoRegistro = 1
+                                        AND Fecha >= CAST(GETDATE() AS date);";
 
             return AccesoDatos.Listar(sql,
                 dr => new Turno
